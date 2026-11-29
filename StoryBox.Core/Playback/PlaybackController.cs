@@ -89,6 +89,7 @@ public sealed class PlaybackController(
 
         if (uid == _cardUid && IsLoaded)
         {
+            RefreshTracks();
             if (_status == PlaybackStatus.Paused)
             {
                 Rewind(settings.Get(StoryBoxSettings.ResumeRewindSeconds));
@@ -132,7 +133,29 @@ public sealed class PlaybackController(
         Publish();
     }
 
-    private async Task OnCardRemovedAsync(CancellationToken ct)
+    /// <summary>Picks up tracks added in the meantime (e.g. by upload), keeping the current track.</summary>
+    private void RefreshTracks()
+    {
+        var current = _tracks[_trackIndex];
+        var tracks = library.GetTracks(_audiobook!.FolderName);
+        var index = -1;
+        for (var i = 0; i < tracks.Count; i++)
+        {
+            if (tracks[i] == current)
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index >= 0)
+        {
+            _tracks = tracks;
+            _trackIndex = index;
+        }
+    }
+
+        private async Task OnCardRemovedAsync(CancellationToken ct)
     {
         _cardPresent = false;
         if (_status == PlaybackStatus.Playing)

@@ -19,4 +19,18 @@ public interface IAudiobookLibrary
 
     /// <summary>Deletes the folder including all files (no error if it does not exist).</summary>
     void DeleteFolder(string folderName);
+
+    /// <summary>
+    /// Stores a track. The content is written to a hidden temporary file first and renamed at the end,
+    /// so the player never sees partial files.
+    /// </summary>
+    /// <param name="length">Expected size if known (used for the free space check).</param>
+    /// <exception cref="TrackUploadException">Invalid name, file exists, too large or disk full.</exception>
+    Task SaveTrackAsync(
+        string folderName,
+        string fileName,
+        Stream content,
+        long? length,
+        bool overwrite,
+        CancellationToken cancellationToken);
 }

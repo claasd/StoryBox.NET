@@ -20,6 +20,11 @@ public static class FolderNames
             return "Ordnername fehlt.";
         }
 
+        if (folderName.IndexOfAny(InvalidChars) >= 0 || folderName.Any(char.IsControl))
+        {
+            return "Ordnername enthält ungültige Zeichen (< > : \" / \\ | ? *).";
+        }
+
         if (folderName != folderName.Trim() || folderName.EndsWith('.'))
         {
             return "Ordnername darf nicht mit Leerzeichen oder Punkt beginnen/enden.";
@@ -35,9 +40,22 @@ public static class FolderNames
             return $"Ordnername darf höchstens {MaxLength} Zeichen lang sein.";
         }
 
-        if (folderName.IndexOfAny(InvalidChars) >= 0 || folderName.Any(char.IsControl))
+        return null;
+    }
+
+    /// <summary>Validates a track file name (no path, valid characters, allowed extension).</summary>
+    /// <returns>An error message, or <c>null</c> if the name is valid.</returns>
+    public static string? ValidateFileName(string? fileName, IEnumerable<string> allowedExtensions)
+    {
+        if (Validate(fileName) is { } error)
         {
-            return "Ordnername enthält ungültige Zeichen (< > : \" / \\ | ? *).";
+            return error.Replace("Ordnername", "Dateiname", StringComparison.Ordinal);
+        }
+
+        var extension = Path.GetExtension(fileName);
+        if (!allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            return $"Nur {string.Join(", ", allowedExtensions)}-Dateien sind erlaubt.";
         }
 
         return null;

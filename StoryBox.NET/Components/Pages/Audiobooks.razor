@@ -38,7 +38,8 @@
     @foreach (var overview in _audiobooks)
     {
         var book = overview.Audiobook;
-        <MudExpansionPanel>
+        <MudExpansionPanel @key="book.Id" Expanded="_expanded.Contains(book.Id)"
+                           ExpandedChanged="expanded => SetExpanded(book.Id, expanded)">
             <TitleContent>
                 <MudText Typo="Typo.body1">@book.Name</MudText>
                 <MudText Typo="Typo.caption" Class="mud-text-secondary">@Progress(overview)</MudText>
@@ -48,7 +49,7 @@
                 @if (overview.Tracks.Count == 0)
                 {
                     <MudAlert Severity="Severity.Warning" Dense="true" Class="my-2">
-                        Keine MP3-Dateien. Kopiere sie über die Freigabe in den Ordner „@book.FolderName“.
+                        Noch keine MP3-Dateien. Lade sie hier hoch oder kopiere sie über die Freigabe in den Ordner „@book.FolderName“.
                     </MudAlert>
                 }
                 else
@@ -62,6 +63,8 @@
                         }
                     </MudList>
                 }
+                <TrackUpload AudiobookId="book.Id" OnCompleted="Load" />
+                <MudDivider Class="my-2" />
                 <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
                     <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => Rename(overview)">
                         Umbenennen
@@ -83,6 +86,19 @@
 @code {
     private IReadOnlyList<AudiobookOverview> _audiobooks = [];
     private IReadOnlyList<string> _unassignedFolders = [];
+    private readonly HashSet<int> _expanded = [];
+
+    private void SetExpanded(int id, bool expanded)
+    {
+        if (expanded)
+        {
+            _expanded.Add(id);
+        }
+        else
+        {
+            _expanded.Remove(id);
+        }
+    }
 
     protected override Task OnInitializedAsync() => Load();
 
@@ -106,11 +122,17 @@
     private async Task Create()
     {
         var dialog = await Dialogs.ShowAsync<NewAudiobookDialog>("Neues Hörbuch");
-        if (await dialog.Result is { Canceled: false, Data: NewAudiobookDialog.NewAudiobook input }
-            && await Snackbar.TryRunAsync(
-                () => AudiobookService.CreateAsync(input.Name, input.FolderName, CancellationToken.None),
-                $"„{input.Name}“ angelegt"))
+        if (await dialog.Result is not { Canceled: false, Data: NewAudiobookDialog.NewAudiobook input })
         {
+            return;
+        }
+
+        StoryBox.Core.Model.Audiobook? created = null;
+        if (await Snackbar.TryRunAsync(
+                async () => created = await AudiobookService.CreateAsync(input.Name, input.FolderName, CancellationToken.None),
+                $"„{input.Name}“ angelegt – jetzt MP3s hochladen"))
+        {
+            _expanded.Add(created!.Id);
             await Load();
         }
     }

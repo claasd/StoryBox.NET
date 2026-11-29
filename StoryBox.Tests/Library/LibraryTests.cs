@@ -48,5 +48,53 @@ public sealed class LibraryTests : IDisposable
     public void GetTrackPath_RejectsPathInFileName() =>
         Assert.Throws<ArgumentException>(() => _library.GetTrackPath("book", "../x.mp3"));
 
+    [Fact]
+    public async Task SaveTrack_WritesFile_WithoutLeftovers()
+    {
+        await Save("01.mp3", 10);
+
+        Assert.Equal(["01.mp3"], _library.GetTracks("book"));
+        Assert.Equal(10, new FileInfo(Path.Combine(_root, "book", "01.mp3")).Length);
+        Assert.Single(Directory.GetFiles(Path.Combine(_root, "book")));
+    }
+
+    [Fact]
+    public async Task SaveTrack_Existing_ThrowsUnlessOverwrite()
+    {
+        await Save("01.mp3", 10);
+
+        var ex = await Assert.ThrowsAsync<TrackUploadException>(() => Save("01.mp3", 20));
+        Assert.Equal(TrackUploadError.AlreadyExists, ex.Error);
+
+        await Save("01.mp3", 20, overwrite: true);
+        Assert.Equal(20, new FileInfo(Path.Combine(_root, "book", "01.mp3")).Length);
+    }
+
+    [Theory]
+    [InlineData("../x.mp3")]
+    [InlineData("cover.jpg")]
+    [InlineData(".hidden.mp3")]
+    public async Task SaveTrack_InvalidName_Throws(string fileName)
+    {
+        var ex = await Assert.ThrowsAsync<TrackUploadException>(() => Save(fileName, 1));
+        Assert.Equal(TrackUploadError.InvalidName, ex.Error);
+    }
+
+    [Fact]
+    public async Task SaveTrack_TooLarge_ThrowsAndCleansUp()
+    {
+        var library = new FileSystemAudiobookLibrary(Options.Create(new LibraryOptions { Path = _root, MaxUploadMb = 1 }));
+
+        // Length unknown (null) => limit is enforced while streaming.
+        var ex = await Assert.ThrowsAsync<TrackUploadException>(() =>
+            library.SaveTrackAsync("book", "big.mp3", new MemoryStream(new byte[(1024 * 1024) + 1]), null, false, CancellationToken.None));
+
+        Assert.Equal(TrackUploadError.TooLarge, ex.Error);
+        Assert.Empty(Directory.GetFiles(Path.Combine(_root, "book")));
+    }
+
+    private Task Save(string fileName, int size, bool overwrite = false) =>
+        _library.SaveTrackAsync("book", fileName, new MemoryStream(new byte[size]), size, overwrite, CancellationToken.None);
+
     public void Dispose() => Directory.Delete(_root, recursive: true);
 }

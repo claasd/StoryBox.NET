@@ -98,6 +98,22 @@ public sealed class AudiobookService(
         await audiobooks.RenameAsync(id, name, cancellationToken);
     }
 
+    /// <summary>Uploads a track into the folder of the audiobook.</summary>
+    /// <exception cref="TrackUploadException">See <see cref="IAudiobookLibrary.SaveTrackAsync"/>.</exception>
+    public async Task AddTrackAsync(
+        int id,
+        string fileName,
+        Stream content,
+        long? length,
+        bool overwrite,
+        CancellationToken cancellationToken)
+    {
+        var audiobook = await audiobooks.GetByIdAsync(id, cancellationToken)
+            ?? throw new TrackUploadException(TrackUploadError.AudiobookNotFound, "Hörbuch nicht gefunden.");
+
+        await library.SaveTrackAsync(audiobook.FolderName, fileName, content, length, overwrite, cancellationToken);
+    }
+
     public Task ResetProgressAsync(int id, CancellationToken cancellationToken) =>
         playbackStates.ResetAsync(id, cancellationToken);
 

@@ -9,4 +9,7 @@ public sealed class LibraryOptions
 
     /// <summary>File extensions treated as tracks.</summary>
     public string[] Extensions { get; set; } = [".mp3"];
+
+    /// <summary>Maximum size of a single uploaded file.</summary>
+    public int MaxUploadMb { get; set; } = 1024;
 }

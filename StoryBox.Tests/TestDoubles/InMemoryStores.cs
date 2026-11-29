@@ -166,6 +166,14 @@ internal sealed class FakeAudiobookLibrary : IAudiobookLibrary
 
     public void DeleteFolder(string folderName) => Folders.Remove(folderName);
 
+    public Task SaveTrackAsync(
+        string folderName, string fileName, Stream content, long? length, bool overwrite, CancellationToken cancellationToken)
+    {
+        Folders.TryAdd(folderName, []);
+        Folders[folderName].Add(fileName);
+        return Task.CompletedTask;
+    }
+
     public IReadOnlyList<string> GetTracks(string folderName) =>
         Folders.TryGetValue(folderName, out var tracks) ? tracks : [];
 

@@ -2,6 +2,7 @@
 using StoryBox.Core;
 using StoryBox.Data;
 using StoryBox.Hardware;
+using StoryBox.NET.Api;
 using StoryBox.NET.Components;
 using StoryBox.Playback;
 
@@ -35,6 +36,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapUploadEndpoints();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
