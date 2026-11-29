@@ -39,7 +39,7 @@ internal sealed class LibVlcEngine : IVlcEngine
         {
             throw new InvalidOperationException(
                 "libvlc could not be loaded. On Raspberry Pi OS install it with " +
-                "'sudo apt install libvlc5 vlc-plugin-base'.", ex);
+                "'sudo apt install libvlc-dev vlc-plugin-base'.", ex);
         }
 
         _libVlc.Log += OnVlcLog;

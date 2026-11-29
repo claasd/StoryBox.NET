@@ -48,6 +48,8 @@ jobs:
         run: |
           chmod +x publish/storybox/StoryBox.NET
           echo "${VERSION}" > publish/storybox/VERSION
+          cp -r deploy publish/storybox/deploy
+          chmod +x publish/storybox/deploy/install.sh
           mkdir -p dist
           tar -C publish -czf "dist/${PACKAGE}.tar.gz" storybox
           (cd dist && sha256sum "${PACKAGE}.tar.gz" > "${PACKAGE}.tar.gz.sha256")

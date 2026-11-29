@@ -1,0 +1,39 @@
+[Unit]
+Description=StoryBox audiobook player
+Documentation=https://github.com/claasd/StoryBox.NET
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=storybox
+Group=storybox
+SupplementaryGroups=gpio spi audio
+WorkingDirectory=/opt/storybox
+ExecStart=/opt/storybox/StoryBox.NET
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=Database__Path=/var/lib/storybox/storybox.db
+Environment=Library__Path=/var/lib/storybox/audiobooks
+Environment=Playback__AudioOutput=alsa
+# libvlc keeps its cache in the home directory.
+Environment=HOME=/var/lib/storybox
+# Workstation GC: less memory than the server GC on a Raspberry Pi.
+Environment=DOTNET_gcServer=0
+
+# Web UI on port 80 without running as root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+Restart=on-failure
+RestartSec=5
+# Time to save the playback position on stop.
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+ReadWritePaths=/var/lib/storybox
+
+[Install]
+WantedBy=multi-user.target

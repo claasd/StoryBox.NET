@@ -8,6 +8,10 @@ using StoryBox.Playback;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Running as systemd service (Type=notify): readiness notification, journal-friendly logging,
+// graceful stop on SIGTERM. No effect when not started by systemd.
+builder.Services.AddSystemd();
+
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddMudServices(config =>

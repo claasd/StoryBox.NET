@@ -6,8 +6,8 @@ Place a card on the box and its audiobook starts playing. Remove the card and pl
 position is saved. Place it again and the story continues where it stopped. Inspired by the
 [Phoniebox](https://phoniebox.de) project, but implemented as a single .NET application.
 
-> **Status:** Feature-complete on the development machine (Windows, simulated hardware). Deployment
-> to the Raspberry Pi and the test with real hardware are still in progress.
+> **Status:** Feature-complete on the development machine (Windows, simulated hardware). The test on a
+> real Raspberry Pi is still pending.
 
 ## Features
 
@@ -30,7 +30,7 @@ position is saved. Place it again and the story continues where it stopped. Insp
 
 | Component | Notes |
 |---|---|
-| Raspberry Pi 4 | Raspberry Pi OS (64 bit) |
+| Raspberry Pi 4 | Raspberry Pi OS Lite (64 bit) |
 | MFRC522 RFID reader | 13.56 MHz, SPI |
 | USB audio adapter / USB speaker | the Pi 4's 3.5 mm jack also works |
 | 2+ push buttons | connected to GND, internal pull-ups are used |
@@ -121,19 +121,72 @@ in the web UI and stored in the database.
 
 ## Deployment on the Raspberry Pi
 
-> Work in progress – the steps below have not been verified on real hardware yet.
+> Not yet verified on real hardware – see the [hardware test checklist](docs/hardware-test.md).
 
-1. Enable SPI: `sudo raspi-config` → *Interface Options* → *SPI*.
-2. Install libvlc: `sudo apt install libvlc5 vlc-plugin-base`.
-3. Download and extract the latest release (self-contained, no .NET installation needed):
-   ```bash
-   wget https://github.com/claasd/StoryBox.NET/releases/latest/download/storybox-linux-arm64.tar.gz
-   tar -xzf storybox-linux-arm64.tar.gz
-   ```
-4. Run it (in production the web UI listens on port 5000): `./storybox/StoryBox.NET`
-5. Optional: share the audiobook folder via Samba to copy files from other computers.
+### 1. Prepare the SD card
 
-A systemd service and a detailed setup guide will follow.
+Use the [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to write
+**Raspberry Pi OS Lite (64-bit)**. In the Imager settings set a hostname (e.g. `storybox` – any name
+works, the web UI is then available at `http://<hostname>.local`), a user, your WLAN and enable SSH.
+
+### 2. Install
+
+Log in via SSH and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/claasd/StoryBox.NET/main/deploy/install.sh | sudo bash
+```
+
+Prefer to look at the script first? Download it, read it, then run it:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/claasd/StoryBox.NET/main/deploy/install.sh
+less install.sh
+sudo bash install.sh
+```
+
+The script
+
+- installs libvlc (`libvlc-dev`, `vlc-plugin-base`) and the ALSA tools,
+- enables SPI (a reboot may be required for the RFID reader – the script tells you),
+- creates the system user `storybox` (groups `gpio`, `spi`, `audio`),
+- downloads the latest release, verifies its checksum and installs it to `/opt/storybox`,
+- installs and starts the systemd service `storybox` (web UI on port 80).
+
+Data – database and audiobooks – is stored in `/var/lib/storybox` and is never touched by the script.
+
+Options (`... | sudo bash -s -- <options>` or `sudo bash install.sh <options>`):
+
+| Option | Description |
+|---|---|
+| `--version v1.2.3` | install a specific release |
+| `--archive FILE` | install from a local `storybox-linux-arm64.tar.gz` |
+| `--rollback` | switch back to the previously installed version (`/opt/storybox.old`) |
+
+### 3. Set up
+
+1. Open `http://<hostname>.local` (or the IP address shown by the script).
+2. *Hardware* → *Audio output*: select the USB audio device.
+3. Set the ALSA level of the USB device to 100 % once, so the volume is only controlled by StoryBox:
+   `alsamixer` (F6 → select the device).
+4. *Audiobooks* → *New*, upload MP3 files, then place a card and assign it under *Cards*.
+
+### Update
+
+Run the install command again – it replaces the app, keeps the previous version for `--rollback` and
+leaves all data untouched.
+
+### Troubleshooting
+
+```bash
+systemctl status storybox     # service state
+journalctl -u storybox -f     # live log
+aplay -L                      # ALSA devices
+ls /dev/spidev0.0             # SPI enabled?
+```
+
+`.local` names work on Windows, macOS, iOS and most Linux systems; on some Android devices use the
+IP address instead.
 
 ### Building the package yourself
 
