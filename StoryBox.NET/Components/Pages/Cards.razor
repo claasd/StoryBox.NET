@@ -1,6 +1,106 @@
 @page "/cards"
+@inherits LiveComponentBase
+@using StoryBox.Core.Library
+@using StoryBox.Core.Model
+@using StoryBox.Core.Persistence
+@inject CardService CardService
+@inject IAudiobookRepository Audiobooks
+@inject IPlayerStateProvider PlayerState
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
 
 <PageTitle>StoryBox – Karten</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-3">Karten</MudText>
-<MudAlert Severity="Severity.Info">Kartenverwaltung folgt in Phase 6.</MudAlert>
+
+@{
+    var state = PlayerState.Current;
+    var current = _cards.FirstOrDefault(c => c.Uid == state.CardUid);
+}
+
+<MudPaper Class="pa-4 mb-3" Elevation="2">
+    <MudText Typo="Typo.subtitle2">Zuletzt gelesene Karte</MudText>
+    @if (current is null)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">Noch keine Karte gelesen. Lege eine Karte auf den Leser.</MudText>
+    }
+    else
+    {
+        <MudText Typo="Typo.h6" Style="font-family: monospace">@current.Uid</MudText>
+        <MudText Typo="Typo.caption">@(state.CardPresent ? "liegt auf" : "entfernt")</MudText>
+        @if (current.AudiobookId is null)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="my-2">Diese Karte ist noch keinem Hörbuch zugewiesen.</MudAlert>
+        }
+        <AudiobookSelect Value="current.AudiobookId" Audiobooks="_audiobooks" ValueChanged="id => Assign(current, id)" />
+    }
+</MudPaper>
+
+<MudText Typo="Typo.h6" Class="mb-2">Alle Karten</MudText>
+@if (_cards.Count == 0)
+{
+    <MudText Typo="Typo.body2">Noch keine Karten bekannt.</MudText>
+}
+@foreach (var card in _cards)
+{
+    <MudPaper Class="pa-3 mb-2" Elevation="1">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <div>
+                <MudText Typo="Typo.body1" Style="font-family: monospace">@card.Uid</MudText>
+                <MudText Typo="Typo.caption">zuletzt gesehen: @card.LastSeenAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</MudText>
+            </div>
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Karte löschen"
+                           OnClick="() => Delete(card)" />
+        </MudStack>
+        <AudiobookSelect Value="card.AudiobookId" Audiobooks="_audiobooks" ValueChanged="id => Assign(card, id)" />
+    </MudPaper>
+}
+
+@code {
+    private IReadOnlyList<Card> _cards = [];
+    private IReadOnlyList<Audiobook> _audiobooks = [];
+    private string? _lastCardUid;
+
+    protected override async Task OnInitializedAsync()
+    {
+        EventHandler<PlayerState> handler = (_, state) => _ = InvokeAsync(() => OnPlayerStateChanged(state));
+        Subscribe(() => PlayerState.StateChanged += handler, () => PlayerState.StateChanged -= handler);
+
+        _lastCardUid = PlayerState.Current.CardUid;
+        _audiobooks = await Audiobooks.GetAllAsync(CancellationToken.None);
+        await LoadCards();
+    }
+
+    private async Task OnPlayerStateChanged(PlayerState state)
+    {
+        // A newly scanned card was registered in the database: reload the list.
+        if (state.CardUid != _lastCardUid)
+        {
+            _lastCardUid = state.CardUid;
+            await LoadCards();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task LoadCards() => _cards = await CardService.GetAllAsync(CancellationToken.None);
+
+    private async Task Assign(Card card, int? audiobookId)
+    {
+        if (await Snackbar.TryRunAsync(() => CardService.AssignAsync(card, audiobookId, CancellationToken.None), "Gespeichert"))
+        {
+            await LoadCards();
+        }
+    }
+
+    private async Task Delete(Card card)
+    {
+        if (!await Dialogs.ConfirmAsync("Karte löschen", $"Karte {card.Uid} löschen? Beim nächsten Auflegen erscheint sie wieder als neue Karte.", "Löschen"))
+        {
+            return;
+        }
+
+        await CardService.DeleteAsync(card.Id, CancellationToken.None);
+        await LoadCards();
+    }
+}

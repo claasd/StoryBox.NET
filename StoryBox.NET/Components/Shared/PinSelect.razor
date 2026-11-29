@@ -1,0 +1,26 @@
+@* GPIO selection; pins used elsewhere are hidden. *@
+<MudSelect T="int" Value="Value" ValueChanged="ValueChanged" Label="@Label" Variant="Variant.Outlined"
+           Margin="Margin.Dense" ToStringFunc="GpioPins.Label" Class="@Class">
+    @foreach (var pin in GpioPins.Assignable.Where(p => p == Value || !UsedPins.Contains(p)))
+    {
+        <MudSelectItem T="int" Value="pin">@GpioPins.Label(pin)</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = "Pin";
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    /// <summary>Pins used by other components.</summary>
+    [Parameter]
+    public IReadOnlySet<int> UsedPins { get; set; } = new HashSet<int>();
+
+    [Parameter]
+    public string? Class { get; set; }
+}

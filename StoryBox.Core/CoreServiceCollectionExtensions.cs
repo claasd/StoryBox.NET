@@ -25,6 +25,8 @@ public static class CoreServiceCollectionExtensions
             .PostConfigure<IHostEnvironment>((options, environment) =>
                 options.Path = Path.GetFullPath(options.Path, environment.ContentRootPath));
         services.AddSingleton<IAudiobookLibrary, FileSystemAudiobookLibrary>();
+        services.AddSingleton<AudiobookService>();
+        services.AddSingleton<CardService>();
 
         services.AddSingleton<ICommandQueue, CommandQueue>();
 

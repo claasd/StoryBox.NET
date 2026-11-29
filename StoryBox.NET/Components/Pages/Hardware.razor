@@ -1,17 +1,236 @@
 @page "/hardware"
+@inherits LiveComponentBase
 @using Microsoft.Extensions.Options
+@using StoryBox.Core.Hardware
+@using StoryBox.Core.Input
 @using StoryBox.Hardware
 @inject IOptions<HardwareOptions> HardwareOptions
+@inject IHardwareConfigurationService ConfigurationService
+@inject IHardwareStatusProvider HardwareStatus
+@inject IInputSource InputSource
+@inject IPlayerStateProvider PlayerState
+@inject ISnackbar Snackbar
 
 <PageTitle>StoryBox – Hardware</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-3">Hardware</MudText>
 
-@if (HardwareOptions.Value.UseFakes)
+@* --- Status --- *@
+<MudPaper Class="pa-3 mb-3" Elevation="1">
+    <MudText Typo="Typo.subtitle2" Class="mb-1">Status</MudText>
+    @foreach (var component in HardwareStatus.Current)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudIcon Icon="@(component.Ok ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Error)"
+                     Color="@(component.Ok ? Color.Success : Color.Error)" Size="Size.Small" />
+            <MudText Typo="Typo.body2"><b>@component.Component</b> @component.Message</MudText>
+        </MudStack>
+    }
+</MudPaper>
+
+@* --- Live test --- *@
+<MudPaper Class="pa-3 mb-3" Elevation="1">
+    <MudText Typo="Typo.subtitle2">Live-Test</MudText>
+    <MudText Typo="Typo.body2">
+        Karte: <b>@(PlayerState.Current.CardPresent ? PlayerState.Current.CardUid : "keine")</b>
+    </MudText>
+    @if (_events.Count == 0)
+    {
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">Drücke eine Taste oder drehe den Drehgeber.</MudText>
+    }
+    @foreach (var entry in _events)
+    {
+        <MudText Typo="Typo.caption" Style="display: block">@entry</MudText>
+    }
+</MudPaper>
+
+@if (_buttons is not null)
 {
-    <HardwareSimulator />
+    @* --- Buttons --- *@
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
+        <MudText Typo="Typo.h6">Tasten</MudText>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddButton">Taste</MudButton>
+    </MudStack>
+
+    @foreach (var button in _buttons)
+    {
+        <MudPaper Class="pa-3 mb-2" Elevation="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudTextField @bind-Value="button.Name" Label="Name" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudSwitch @bind-Value="button.Enabled" Color="Color.Primary" aria-label="Aktiv" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Taste entfernen"
+                               OnClick="() => _buttons.Remove(button)" />
+            </MudStack>
+            <PinSelect @bind-Value="button.Pin" UsedPins="UsedPinsExcept(button)" Class="mt-2" />
+            <MudText Typo="Typo.caption" Class="mt-2" Style="display: block">Klick</MudText>
+            <ActionEditor @bind-Action="button.ClickAction" @bind-Parameter="button.ClickParam" />
+            <MudText Typo="Typo.caption" Class="mt-2" Style="display: block">Lang drücken</MudText>
+            <ActionEditor Action="button.LongPressAction" ActionChanged="a => SetLongPressAction(button, a)"
+                          @bind-Parameter="button.LongPressParam" />
+            @if (button.LongPressAction is not null)
+            {
+                <MudNumericField @bind-Value="button.LongPressMs" Label="Haltedauer [ms]" Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" Class="mt-2" Step="500"
+                                 Min="HardwareConfigurationValidator.MinLongPressMs"
+                                 Max="HardwareConfigurationValidator.MaxLongPressMs" />
+            }
+        </MudPaper>
+    }
+
+    @* --- Encoder & RFID --- *@
+    <MudText Typo="Typo.h6" Class="mt-3 mb-2">Drehgeber (Lautstärke)</MudText>
+    <MudPaper Class="pa-3 mb-2" Elevation="1">
+        <PinSelect Label="Pin A (CLK)" @bind-Value="_encoderPinA" UsedPins="UsedPinsExcept(EncoderA)" />
+        <PinSelect Label="Pin B (DT)" @bind-Value="_encoderPinB" UsedPins="UsedPinsExcept(EncoderB)" Class="mt-2" />
+        <MudText Typo="Typo.caption">Falsche Drehrichtung? Pin A und B tauschen.</MudText>
+    </MudPaper>
+
+    <MudText Typo="Typo.h6" Class="mt-3 mb-2">RFID-Leser (MFRC522, SPI0)</MudText>
+    <MudPaper Class="pa-3 mb-3" Elevation="1">
+        <PinSelect Label="Reset-Pin (RST)" @bind-Value="_rfidResetPin" UsedPins="UsedPinsExcept(RfidReset)" />
+        <MudSelect T="int" @bind-Value="_rfidChipSelect" Label="Chip-Select (SDA)" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" Class="mt-2">
+            <MudSelectItem T="int" Value="0">CE0 – GPIO8 (Pin 24)</MudSelectItem>
+            <MudSelectItem T="int" Value="1">CE1 – GPIO7 (Pin 26)</MudSelectItem>
+        </MudSelect>
+    </MudPaper>
+
+    @if (_validation is { } validation)
+    {
+        @foreach (var error in validation.Errors)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-1">@error</MudAlert>
+        }
+        @foreach (var warning in validation.Warnings)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-1">@warning</MudAlert>
+        }
+    }
+
+    <MudStack Row="true" Spacing="2" Class="mb-4">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_saving" OnClick="Save">
+            Speichern
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" FullWidth="true" Disabled="_saving" OnClick="Load">Verwerfen</MudButton>
+    </MudStack>
+
+    @if (HardwareOptions.Value.UseFakes)
+    {
+        <HardwareSimulator Buttons="_savedButtons" />
+    }
 }
-else
-{
-    <MudAlert Severity="Severity.Info">GPIO-Konfiguration folgt in Phase 6.</MudAlert>
+
+@code {
+    // Owner keys for the pin usage calculation.
+    private static readonly object EncoderA = new();
+    private static readonly object EncoderB = new();
+    private static readonly object RfidReset = new();
+
+    private const int MaxEvents = 10;
+    private readonly List<string> _events = [];
+
+    private List<ButtonEditModel>? _buttons;
+    private IReadOnlyList<StoryBox.Core.Model.ButtonConfig> _savedButtons = [];
+    private int _encoderPinA;
+    private int _encoderPinB;
+    private int _rfidResetPin;
+    private int _rfidChipSelect;
+    private HardwareValidationResult? _validation;
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        EventHandler statusHandler = (_, _) => Refresh();
+        Subscribe(() => HardwareStatus.Changed += statusHandler, () => HardwareStatus.Changed -= statusHandler);
+
+        EventHandler<InputEvent> inputHandler = (_, e) => _ = InvokeAsync(() => AddEvent(e));
+        Subscribe(() => InputSource.InputReceived += inputHandler, () => InputSource.InputReceived -= inputHandler);
+
+        EventHandler<PlayerState> playerHandler = (_, _) => Refresh();
+        Subscribe(() => PlayerState.StateChanged += playerHandler, () => PlayerState.StateChanged -= playerHandler);
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        var configuration = await ConfigurationService.GetAsync(CancellationToken.None);
+        _savedButtons = configuration.Buttons;
+        _buttons = [.. configuration.Buttons.Select(ButtonEditModel.From)];
+        _encoderPinA = configuration.EncoderPinA;
+        _encoderPinB = configuration.EncoderPinB;
+        _rfidResetPin = configuration.RfidResetPin;
+        _rfidChipSelect = configuration.RfidChipSelect;
+        _validation = null;
+    }
+
+    private async Task Save()
+    {
+        _saving = true;
+        try
+        {
+            var configuration = new HardwareConfiguration(
+                [.. _buttons!.Select(b => b.ToConfig())], _encoderPinA, _encoderPinB, _rfidResetPin, _rfidChipSelect);
+            _validation = await ConfigurationService.SaveAsync(configuration, CancellationToken.None);
+            if (_validation.IsValid)
+            {
+                Snackbar.Add("Gespeichert", Severity.Success);
+                var warnings = _validation;
+                await Load();
+                _validation = warnings.Warnings.Count > 0 ? warnings : null;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void AddButton()
+    {
+        var used = UsedPinsExcept(null);
+        _buttons!.Add(new ButtonEditModel
+        {
+            Name = $"Taste {_buttons.Count + 1}",
+            Pin = GpioPins.Assignable.FirstOrDefault(p => !used.Contains(p)),
+            ClickAction = ButtonAction.PlayPause,
+        });
+    }
+
+    private static void SetLongPressAction(ButtonEditModel button, ButtonAction? action)
+    {
+        button.LongPressAction = action;
+        button.LongPressMs = action is null ? null : button.LongPressMs ?? ButtonEditModel.DefaultLongPressMs;
+    }
+
+    /// <summary>Pins used by all components except <paramref name="owner"/>.</summary>
+    private HashSet<int> UsedPinsExcept(object? owner)
+    {
+        var pins = _buttons!.Where(b => !ReferenceEquals(b, owner)).Select(b => b.Pin).ToHashSet();
+        if (!ReferenceEquals(owner, EncoderA)) pins.Add(_encoderPinA);
+        if (!ReferenceEquals(owner, EncoderB)) pins.Add(_encoderPinB);
+        if (!ReferenceEquals(owner, RfidReset)) pins.Add(_rfidResetPin);
+        return pins;
+    }
+
+    private void AddEvent(InputEvent inputEvent)
+    {
+        string ButtonName(int id) => _savedButtons.FirstOrDefault(b => b.Id == id)?.Name ?? $"Taste {id}";
+
+        var text = inputEvent switch
+        {
+            ButtonClicked c => $"{ButtonName(c.ButtonId)}: Klick",
+            ButtonLongPressed l => $"{ButtonName(l.ButtonId)}: lang gedrückt",
+            EncoderRotated r => $"Drehgeber: {(r.Steps > 0 ? "rechts" : "links")} ({r.Steps:+0;-0})",
+            _ => inputEvent.ToString(),
+        };
+
+        _events.Insert(0, $"{DateTime.Now:HH:mm:ss}  {text}");
+        if (_events.Count > MaxEvents)
+        {
+            _events.RemoveAt(_events.Count - 1);
+        }
+
+        StateHasChanged();
+    }
 }

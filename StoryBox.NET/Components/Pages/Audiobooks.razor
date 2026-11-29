@@ -1,6 +1,161 @@
 @page "/audiobooks"
+@using StoryBox.Core.Library
+@inject AudiobookService AudiobookService
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
 
 <PageTitle>StoryBox – Hörbücher</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-3">Hörbücher</MudText>
-<MudAlert Severity="Severity.Info">Hörbuchverwaltung folgt in Phase 6.</MudAlert>
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudText Typo="Typo.h5">Hörbücher</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="Create">
+        Neu
+    </MudButton>
+</MudStack>
+
+@if (_unassignedFolders.Count > 0)
+{
+    <MudPaper Class="pa-3 mb-3" Elevation="1">
+        <MudText Typo="Typo.subtitle2">Neue Ordner auf der SD-Karte</MudText>
+        @foreach (var folder in _unassignedFolders)
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body2">@folder</MudText>
+                <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Download" OnClick="() => Import(folder)">
+                    Übernehmen
+                </MudButton>
+            </MudStack>
+        }
+    </MudPaper>
+}
+
+@if (_audiobooks.Count == 0)
+{
+    <MudText Typo="Typo.body2">Noch keine Hörbücher angelegt.</MudText>
+}
+
+<MudExpansionPanels MultiExpansion="true">
+    @foreach (var overview in _audiobooks)
+    {
+        var book = overview.Audiobook;
+        <MudExpansionPanel>
+            <TitleContent>
+                <MudText Typo="Typo.body1">@book.Name</MudText>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Progress(overview)</MudText>
+            </TitleContent>
+            <ChildContent>
+                <MudText Typo="Typo.caption">Ordner: @book.FolderName</MudText>
+                @if (overview.Tracks.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="my-2">
+                        Keine MP3-Dateien. Kopiere sie über die Freigabe in den Ordner „@book.FolderName“.
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudList T="string" Dense="true" Class="my-1">
+                        @for (var i = 0; i < overview.Tracks.Count; i++)
+                        {
+                            var number = i + 1;
+                            <MudListItem T="string" Text="@($"{number}. {overview.Tracks[i]}")"
+                                         Icon="@(number == overview.CurrentTrackNumber ? Icons.Material.Filled.PlayArrow : null)" />
+                        }
+                    </MudList>
+                }
+                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => Rename(overview)">
+                        Umbenennen
+                    </MudButton>
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.RestartAlt" Disabled="overview.State is null"
+                               OnClick="() => ResetProgress(overview)">
+                        Fortschritt zurücksetzen
+                    </MudButton>
+                    <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete"
+                               OnClick="() => Delete(overview)">
+                        Löschen
+                    </MudButton>
+                </MudStack>
+            </ChildContent>
+        </MudExpansionPanel>
+    }
+</MudExpansionPanels>
+
+@code {
+    private IReadOnlyList<AudiobookOverview> _audiobooks = [];
+    private IReadOnlyList<string> _unassignedFolders = [];
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        _audiobooks = await AudiobookService.GetOverviewAsync(CancellationToken.None);
+        _unassignedFolders = await AudiobookService.GetUnassignedFoldersAsync(CancellationToken.None);
+    }
+
+    private static string Progress(AudiobookOverview overview)
+    {
+        var tracks = overview.Tracks.Count == 1 ? "1 Titel" : $"{overview.Tracks.Count} Titel";
+        return overview switch
+        {
+            { State.IsCompleted: true } => $"{tracks} · zu Ende gehört",
+            { CurrentTrackNumber: { } current } => $"{tracks} · bei Titel {current}",
+            _ => $"{tracks} · neu",
+        };
+    }
+
+    private async Task Create()
+    {
+        var dialog = await Dialogs.ShowAsync<NewAudiobookDialog>("Neues Hörbuch");
+        if (await dialog.Result is { Canceled: false, Data: NewAudiobookDialog.NewAudiobook input }
+            && await Snackbar.TryRunAsync(
+                () => AudiobookService.CreateAsync(input.Name, input.FolderName, CancellationToken.None),
+                $"„{input.Name}“ angelegt"))
+        {
+            await Load();
+        }
+    }
+
+    private async Task Import(string folder)
+    {
+        if (await Snackbar.TryRunAsync(() => AudiobookService.CreateAsync(folder, folder, CancellationToken.None), $"„{folder}“ übernommen"))
+        {
+            await Load();
+        }
+    }
+
+    private async Task Rename(AudiobookOverview overview)
+    {
+        var parameters = new DialogParameters<TextInputDialog>
+        {
+            { d => d.Label, "Name" },
+            { d => d.Value, overview.Audiobook.Name },
+        };
+        var dialog = await Dialogs.ShowAsync<TextInputDialog>("Umbenennen", parameters);
+        if (await dialog.Result is { Canceled: false, Data: string name }
+            && await Snackbar.TryRunAsync(() => AudiobookService.RenameAsync(overview.Audiobook.Id, name, CancellationToken.None)))
+        {
+            await Load();
+        }
+    }
+
+    private async Task ResetProgress(AudiobookOverview overview)
+    {
+        if (await Dialogs.ConfirmAsync("Fortschritt zurücksetzen", $"„{overview.Audiobook.Name}“ beginnt beim nächsten Auflegen von vorn.", "Zurücksetzen"))
+        {
+            await AudiobookService.ResetProgressAsync(overview.Audiobook.Id, CancellationToken.None);
+            await Load();
+        }
+    }
+
+    private async Task Delete(AudiobookOverview overview)
+    {
+        var book = overview.Audiobook;
+        var message = $"„{book.Name}“ löschen? Der Ordner „{book.FolderName}“ wird mit allen Dateien " +
+                      $"({overview.Tracks.Count} MP3) von der SD-Karte gelöscht. Zugewiesene Karten werden frei.";
+        if (await Dialogs.ConfirmAsync("Hörbuch löschen", message, "Endgültig löschen")
+            && await Snackbar.TryRunAsync(() => AudiobookService.DeleteAsync(book.Id, CancellationToken.None), "Gelöscht"))
+        {
+            await Load();
+        }
+    }
+}

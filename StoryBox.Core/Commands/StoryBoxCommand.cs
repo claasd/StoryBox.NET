@@ -4,7 +4,14 @@ namespace StoryBox.Core.Commands;
 /// Command for the central command queue. All inputs (RFID, buttons, encoder, web UI, player)
 /// are translated into commands and processed sequentially.
 /// </summary>
-public abstract record StoryBoxCommand;
+public abstract record StoryBoxCommand
+{
+    /// <summary>
+    /// Optional; completed by the <see cref="CommandProcessor"/> after the command was handled.
+    /// Use <see cref="CommandQueueExtensions.EnqueueAndWaitAsync"/>.
+    /// </summary>
+    public TaskCompletionSource? Completion { get; init; }
+}
 
 // --- RFID ---
 
@@ -44,6 +51,9 @@ public sealed record SetVolume(int Volume) : StoryBoxCommand;
 /// so a stale event (e.g. after a seek into another track) is ignored.
 /// </summary>
 public sealed record TrackEnded(long Generation) : StoryBoxCommand;
+
+/// <summary>Stops and unloads the audiobook if it is the current one (e.g. before it is deleted).</summary>
+public sealed record UnloadAudiobook(int AudiobookId) : StoryBoxCommand;
 
 /// <summary>Periodic save of the current position.</summary>
 public sealed record SavePosition : StoryBoxCommand;

@@ -1,0 +1,54 @@
+@using StoryBox.Core.Library
+
+<MudDialog>
+    <DialogContent>
+        <MudStack>
+            <MudTextField T="string" Value="_name" ValueChanged="OnNameChanged" Label="Name"
+                          Variant="Variant.Outlined" AutoFocus="true" Immediate="true" />
+            <MudTextField T="string" Value="_folder" ValueChanged="OnFolderChanged" Label="Ordner auf der SD-Karte"
+                          Variant="Variant.Outlined" Immediate="true"
+                          Error="_folderError is not null" ErrorText="@_folderError"
+                          HelperText="Wird angelegt. MP3-Dateien dann über die Freigabe hineinkopieren." />
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => MudDialog.Cancel()">Abbrechen</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="!IsValid"
+                   OnClick="() => MudDialog.Close(DialogResult.Ok(new NewAudiobook(_name.Trim(), _folder)))">Anlegen</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    public sealed record NewAudiobook(string Name, string FolderName);
+
+    private string _name = string.Empty;
+    private string _folder = string.Empty;
+    private string? _folderError;
+    private bool _folderEdited;
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private bool IsValid => !string.IsNullOrWhiteSpace(_name) && _folderError is null && _folder.Length > 0;
+
+    private void OnNameChanged(string value)
+    {
+        _name = value;
+        if (!_folderEdited)
+        {
+            SetFolder(FolderNames.Suggest(value));
+        }
+    }
+
+    private void OnFolderChanged(string value)
+    {
+        _folderEdited = true;
+        SetFolder(value);
+    }
+
+    private void SetFolder(string value)
+    {
+        _folder = value;
+        _folderError = value.Length == 0 ? null : FolderNames.Validate(value);
+    }
+}

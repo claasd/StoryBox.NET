@@ -7,6 +7,20 @@ public sealed class FileSystemAudiobookLibrary(IOptions<LibraryOptions> options)
     private readonly string _root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.Value.Path));
     private readonly HashSet<string> _extensions = new(options.Value.Extensions, StringComparer.OrdinalIgnoreCase);
 
+    public IReadOnlyList<string> GetFolders()
+    {
+        if (!Directory.Exists(_root))
+        {
+            return [];
+        }
+
+        return Directory.EnumerateDirectories(_root)
+            .Select(d => Path.GetFileName(d))
+            .Where(name => !name.StartsWith('.'))
+            .Order(NaturalStringComparer.Instance)
+            .ToList();
+    }
+
     public IReadOnlyList<string> GetTracks(string folderName)
     {
         var folder = GetFolderPath(folderName);
@@ -30,6 +44,21 @@ public sealed class FileSystemAudiobookLibrary(IOptions<LibraryOptions> options)
         }
 
         return Path.Combine(GetFolderPath(folderName), fileName);
+    }
+
+    public void CreateFolder(string folderName)
+    {
+        FolderNames.EnsureValid(folderName);
+        Directory.CreateDirectory(GetFolderPath(folderName));
+    }
+
+    public void DeleteFolder(string folderName)
+    {
+        var path = GetFolderPath(folderName);
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, recursive: true);
+        }
     }
 
     /// <summary>Resolves the folder and ensures it is a direct child of the library root.</summary>

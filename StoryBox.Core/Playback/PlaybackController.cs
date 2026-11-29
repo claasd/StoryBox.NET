@@ -64,6 +64,7 @@ public sealed class PlaybackController(
         SetVolume v => SetVolumeAsync(v.Volume),
         ApplySettings => SetVolumeAsync(player.Volume),
         TrackEnded e => OnTrackEndedAsync(e.Generation, cancellationToken),
+        UnloadAudiobook u => UnloadAudiobookAsync(u.AudiobookId),
         SavePosition => _status == PlaybackStatus.Playing ? SaveAsync(cancellationToken) : Task.CompletedTask,
         _ => throw new NotSupportedException($"Unknown command {command.GetType().Name}"),
     };
@@ -175,6 +176,24 @@ public sealed class PlaybackController(
         _trackIndex = 0;
         _trackDuration = TimeSpan.Zero;
         _status = PlaybackStatus.Idle;
+    }
+
+    private Task UnloadAudiobookAsync(int audiobookId)
+    {
+        if (_audiobook?.Id != audiobookId)
+        {
+            return Task.CompletedTask;
+        }
+
+        // No save: the audiobook is about to be deleted.
+        player.Stop();
+        _audiobook = null;
+        _tracks = [];
+        _trackIndex = 0;
+        _trackDuration = TimeSpan.Zero;
+        _status = PlaybackStatus.Idle;
+        Publish();
+        return Task.CompletedTask;
     }
 
     // --- Playback control ---

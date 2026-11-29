@@ -160,6 +160,12 @@ internal sealed class FakeAudiobookLibrary : IAudiobookLibrary
 {
     public Dictionary<string, List<string>> Folders { get; } = new(StringComparer.Ordinal);
 
+    public IReadOnlyList<string> GetFolders() => [.. Folders.Keys.Order()];
+
+    public void CreateFolder(string folderName) => Folders.TryAdd(folderName, []);
+
+    public void DeleteFolder(string folderName) => Folders.Remove(folderName);
+
     public IReadOnlyList<string> GetTracks(string folderName) =>
         Folders.TryGetValue(folderName, out var tracks) ? tracks : [];
 

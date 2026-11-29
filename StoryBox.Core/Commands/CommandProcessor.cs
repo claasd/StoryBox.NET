@@ -29,11 +29,13 @@ internal sealed class CommandProcessor(
                 try
                 {
                     await controller.HandleAsync(command, stoppingToken);
+                    command.Completion?.TrySetResult();
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     // A single failing command must not stop the processor.
                     logger.LogError(ex, "Error while processing {Command}", command);
+                    command.Completion?.TrySetException(ex);
                 }
             }
         }

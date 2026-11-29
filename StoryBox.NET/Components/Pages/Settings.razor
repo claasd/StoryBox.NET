@@ -1,6 +1,116 @@
 @page "/settings"
+@using System.Globalization
+@using StoryBox.Core.Settings
+@inject ISettingsService SettingsService
+@inject ISnackbar Snackbar
 
 <PageTitle>StoryBox – Einstellungen</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-3">Einstellungen</MudText>
-<MudAlert Severity="Severity.Info">Einstellungen folgen in Phase 6.</MudAlert>
+
+@foreach (var group in Definitions.GroupBy(d => d.Category))
+{
+    <MudText Typo="Typo.h6" Class="mt-2 mb-2">@CategoryName(group.Key)</MudText>
+    <MudPaper Class="pa-3 mb-2" Elevation="1">
+        <MudStack Spacing="2">
+            @foreach (var definition in group)
+            {
+                var error = _fieldErrors.GetValueOrDefault(definition.Key);
+                @switch (definition)
+                {
+                    case IntSetting intSetting:
+                        <MudNumericField T="int" Value="IntValue(intSetting)" ValueChanged="v => SetInt(intSetting, v)"
+                                         Label="@Label(intSetting.Label, intSetting.Unit)" Min="intSetting.Min" Max="intSetting.Max"
+                                         HelperText="@definition.Description" Error="error is not null" ErrorText="@error"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        break;
+                    case BoolSetting:
+                        <MudSwitch T="bool" Value="bool.Parse(_values[definition.Key])"
+                                   ValueChanged="v => _values[definition.Key] = v ? bool.TrueString.ToLowerInvariant() : bool.FalseString.ToLowerInvariant()"
+                                   Label="@definition.Label" Color="Color.Primary" />
+                        break;
+                    default:
+                        <MudTextField T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v"
+                                      Label="@definition.Label" HelperText="@definition.Description"
+                                      Error="error is not null" ErrorText="@error"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        break;
+                }
+            }
+        </MudStack>
+    </MudPaper>
+}
+
+@foreach (var error in _generalErrors)
+{
+    <MudAlert Severity="Severity.Error" Dense="true" Class="mb-1">@error</MudAlert>
+}
+
+<MudStack Row="true" Spacing="2" Class="mt-2">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_saving" OnClick="Save">Speichern</MudButton>
+    <MudButton Variant="Variant.Outlined" FullWidth="true" Disabled="_saving" OnClick="Load">Verwerfen</MudButton>
+</MudStack>
+
+@code {
+    /// <summary>Hardware settings are edited on the hardware page.</summary>
+    private static readonly IReadOnlyList<SettingDefinition> Definitions =
+        [.. StoryBoxSettings.All.Where(d => d.Category != SettingCategory.Hardware)];
+
+    private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
+    private IReadOnlyDictionary<string, string> _fieldErrors = new Dictionary<string, string>();
+    private IReadOnlyList<string> _generalErrors = [];
+    private bool _saving;
+
+    protected override void OnInitialized() => Load();
+
+    private void Load()
+    {
+        var snapshot = SettingsService.Snapshot;
+        foreach (var definition in Definitions)
+        {
+            _values[definition.Key] = snapshot.Values.GetValueOrDefault(definition.Key) ?? definition.DefaultValue;
+        }
+
+        _fieldErrors = new Dictionary<string, string>();
+        _generalErrors = [];
+    }
+
+    private async Task Save()
+    {
+        _saving = true;
+        try
+        {
+            var snapshot = SettingsService.Snapshot;
+            var changes = Definitions
+                .Where(d => _values[d.Key] != (snapshot.Values.GetValueOrDefault(d.Key) ?? d.DefaultValue))
+                .ToDictionary(d => d, d => _values[d.Key]);
+
+            var result = await SettingsService.UpdateAsync(changes, CancellationToken.None);
+            _fieldErrors = result.FieldErrors;
+            _generalErrors = result.GeneralErrors;
+            if (result.Success)
+            {
+                Snackbar.Add(changes.Count == 0 ? "Keine Änderungen" : "Gespeichert", Severity.Success);
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private int IntValue(IntSetting setting) =>
+        int.TryParse(_values[setting.Key], CultureInfo.InvariantCulture, out var value) ? value : setting.Default;
+
+    private void SetInt(IntSetting setting, int value) =>
+        _values[setting.Key] = value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Label(string label, string? unit) => unit is null ? label : $"{label} [{unit}]";
+
+    private static string CategoryName(SettingCategory category) => category switch
+    {
+        SettingCategory.Audio => "Lautstärke",
+        SettingCategory.Playback => "Wiedergabe",
+        _ => category.ToString(),
+    };
+}

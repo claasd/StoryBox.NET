@@ -1,6 +1,134 @@
 @page "/"
+@inherits LiveComponentBase
+@using StoryBox.Core.Settings
+@inject IPlayerStateProvider PlayerState
+@inject ICommandQueue Commands
+@inject ISettingsReader Settings
+@inject IDialogService Dialogs
 
 <PageTitle>StoryBox – Player</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-3">Player</MudText>
-<MudAlert Severity="Severity.Info">Wiedergabe folgt in Phase 4.</MudAlert>
+@{
+    var state = PlayerState.Current;
+    var loaded = state.Status is PlaybackStatus.Playing or PlaybackStatus.Paused;
+    var position = PlayerState.Position;
+    var progress = state.TrackDuration > TimeSpan.Zero
+        ? Math.Clamp(position.TotalMilliseconds / state.TrackDuration.TotalMilliseconds * 100, 0, 100)
+        : 0;
+}
+
+<MudPaper Class="pa-4 mb-3" Elevation="2">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
+        <MudChip T="string" Size="Size.Small" Color="@StatusColor(state.Status)">@state.Status.ToDisplayText()</MudChip>
+        @if (state.CardUid is not null)
+        {
+            <MudText Typo="Typo.caption">
+                <MudIcon Icon="@Icons.Material.Filled.Nfc" Size="Size.Small" Style="vertical-align: middle" />
+                @(state.CardPresent ? "Karte liegt auf" : "Karte entfernt")
+            </MudText>
+        }
+    </MudStack>
+
+    <MudText Typo="Typo.h5">@(state.AudiobookName ?? "Kein Hörbuch")</MudText>
+    @if (state.TrackName is not null && state.Status != PlaybackStatus.NoTracks)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">
+            Titel @(state.TrackIndex + 1) von @state.TrackCount · @state.TrackName
+        </MudText>
+    }
+
+    @if (loaded)
+    {
+        <MudProgressLinear Value="progress" Color="Color.Primary" Rounded="true" Size="Size.Medium" Class="mt-4" />
+        <MudStack Row="true" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.caption">@position.Format()</MudText>
+            <MudText Typo="Typo.caption">@state.TrackDuration.Format()</MudText>
+        </MudStack>
+    }
+
+    <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" Spacing="1" Class="mt-3">
+        <MudIconButton Icon="@Icons.Material.Filled.SkipPrevious" Disabled="!loaded" Size="Size.Large"
+                       aria-label="Vorheriger Titel" OnClick="() => Send(new PrevTrack())" />
+        <MudIconButton Icon="@Icons.Material.Filled.Replay30" Disabled="!loaded" Size="Size.Large"
+                       aria-label="30 Sekunden zurück" OnClick="() => Send(new Seek(-SeekSeconds))" />
+        <MudFab Color="Color.Primary" Disabled="!loaded" Size="Size.Large"
+                StartIcon="@(state.Status == PlaybackStatus.Playing ? Icons.Material.Filled.Pause : Icons.Material.Filled.PlayArrow)"
+                aria-label="Play/Pause" OnClick="() => Send(new PlayPause())" />
+        <MudIconButton Icon="@Icons.Material.Filled.Forward30" Disabled="!loaded" Size="Size.Large"
+                       aria-label="30 Sekunden vor" OnClick="() => Send(new Seek(SeekSeconds))" />
+        <MudIconButton Icon="@Icons.Material.Filled.SkipNext" Disabled="!loaded" Size="Size.Large"
+                       aria-label="Nächster Titel" OnClick="() => Send(new NextTrack())" />
+    </MudStack>
+
+    @if (state.AudiobookId is not null && state.Status != PlaybackStatus.NoTracks)
+    {
+        <MudStack Row="true" Justify="Justify.Center" Class="mt-1">
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.RestartAlt" OnClick="RestartBook">
+                Hörbuch neu starten
+            </MudButton>
+        </MudStack>
+    }
+</MudPaper>
+
+@if (state.Status == PlaybackStatus.CardNotAssigned)
+{
+    <MudAlert Severity="Severity.Info" Class="mb-3">
+        Diese Karte ist noch keinem Hörbuch zugewiesen.
+        <MudLink Href="cards">Jetzt zuweisen</MudLink>
+    </MudAlert>
+}
+else if (state.Status == PlaybackStatus.NoTracks)
+{
+    <MudAlert Severity="Severity.Warning" Class="mb-3">
+        Der Ordner dieses Hörbuchs enthält keine MP3-Dateien.
+    </MudAlert>
+}
+else if (state.Status == PlaybackStatus.Idle)
+{
+    <MudAlert Severity="Severity.Normal" Class="mb-3">Lege eine Karte auf, um ein Hörbuch zu starten.</MudAlert>
+}
+
+<MudPaper Class="pa-4" Elevation="2">
+    <MudText Typo="Typo.subtitle2">Lautstärke: @state.Volume %</MudText>
+    <MudStack Row="true" AlignItems="AlignItems.Center">
+        <MudIcon Icon="@Icons.Material.Filled.VolumeDown" />
+        <MudSlider T="int" Value="state.Volume" ValueChanged="SetVolume" Min="MinVolume" Max="MaxVolume" Step="1"
+                   Color="Color.Primary" Class="flex-grow-1" />
+        <MudIcon Icon="@Icons.Material.Filled.VolumeUp" />
+    </MudStack>
+</MudPaper>
+
+@code {
+    private const int SeekSeconds = 30;
+
+    private int MinVolume => Settings.Get(StoryBoxSettings.MinVolume);
+
+    private int MaxVolume => Settings.Get(StoryBoxSettings.MaxVolume);
+
+    protected override void OnInitialized()
+    {
+        EventHandler<PlayerState> handler = (_, _) => Refresh();
+        Subscribe(() => PlayerState.StateChanged += handler, () => PlayerState.StateChanged -= handler);
+        RefreshEvery(TimeSpan.FromSeconds(1));
+    }
+
+    private void Send(StoryBoxCommand command) => Commands.TryEnqueue(command);
+
+    private void SetVolume(int volume) => Send(new SetVolume(volume));
+
+    private async Task RestartBook()
+    {
+        if (await Dialogs.ConfirmAsync("Hörbuch neu starten", "Das Hörbuch beginnt wieder beim ersten Titel.", "Neu starten"))
+        {
+            Send(new RestartBook());
+        }
+    }
+
+    private static Color StatusColor(PlaybackStatus status) => status switch
+    {
+        PlaybackStatus.Playing => Color.Success,
+        PlaybackStatus.Paused => Color.Info,
+        PlaybackStatus.CardNotAssigned or PlaybackStatus.NoTracks => Color.Warning,
+        _ => Color.Default,
+    };
+}

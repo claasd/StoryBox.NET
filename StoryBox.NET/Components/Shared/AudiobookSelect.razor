@@ -1,0 +1,24 @@
+@using StoryBox.Core.Model
+
+<MudSelect T="int?" Value="Value" ValueChanged="ValueChanged" Label="Hörbuch" Variant="Variant.Outlined"
+           Margin="Margin.Dense" Class="mt-2" ToStringFunc="Display">
+    <MudSelectItem T="int?" Value="null">– keins –</MudSelectItem>
+    @foreach (var audiobook in Audiobooks)
+    {
+        <MudSelectItem T="int?" Value="audiobook.Id">@audiobook.Name</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    [Parameter]
+    public int? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int?> ValueChanged { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<Audiobook> Audiobooks { get; set; } = [];
+
+    private string Display(int? id) =>
+        id is null ? "– keins –" : Audiobooks.FirstOrDefault(a => a.Id == id)?.Name ?? $"#{id}";
+}
