@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <RuntimeIdentifiers>linux-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MudBlazor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StoryBox.Core\StoryBox.Core.csproj" />
+    <ProjectReference Include="..\StoryBox.Data\StoryBox.Data.csproj" />
+    <ProjectReference Include="..\StoryBox.Playback\StoryBox.Playback.csproj" />
+    <ProjectReference Include="..\StoryBox.Hardware\StoryBox.Hardware.csproj" />
+  </ItemGroup>
+
+</Project>

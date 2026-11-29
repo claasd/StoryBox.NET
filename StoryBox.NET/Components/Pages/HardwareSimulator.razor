@@ -1,0 +1,92 @@
+@implements IDisposable
+@using StoryBox.Core.Hardware
+@using StoryBox.Hardware.Fakes
+@inject FakeRfidReader RfidReader
+@inject FakeInputSource InputSource
+
+<MudAlert Severity="Severity.Warning" Class="mb-3">Simulierte Hardware aktiv</MudAlert>
+
+<MudPaper Class="pa-3 mb-3">
+    <MudText Typo="Typo.h6">RFID</MudText>
+    <MudText Typo="Typo.body2" Class="mb-2">
+        Aktuelle Karte: <b>@(RfidReader.CurrentUid ?? "keine")</b>
+    </MudText>
+    <MudTextField @bind-Value="_cardUid" Label="Karten-UID" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    <MudStack Row="true" Class="mt-2">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   Disabled="string.IsNullOrWhiteSpace(_cardUid)" OnClick="PlaceCard">Auflegen</MudButton>
+        <MudButton Variant="Variant.Outlined" FullWidth="true" OnClick="RemoveCard">Abnehmen</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudPaper Class="pa-3 mb-3">
+    <MudText Typo="Typo.h6">Tasten</MudText>
+    <MudNumericField @bind-Value="_buttonId" Label="Tasten-ID" Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    <MudStack Row="true" Class="mt-2">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   OnClick="() => InputSource.Click(_buttonId)">Klick</MudButton>
+        <MudButton Variant="Variant.Outlined" FullWidth="true"
+                   OnClick="() => InputSource.LongPress(_buttonId)">Lang drücken</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudPaper Class="pa-3 mb-3">
+    <MudText Typo="Typo.h6">Drehgeber</MudText>
+    <MudStack Row="true" Class="mt-2">
+        <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Filled.RotateLeft"
+                   OnClick="() => InputSource.Rotate(-1)">Links</MudButton>
+        <MudButton Variant="Variant.Outlined" FullWidth="true" EndIcon="@Icons.Material.Filled.RotateRight"
+                   OnClick="() => InputSource.Rotate(1)">Rechts</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudPaper Class="pa-3">
+    <MudText Typo="Typo.h6">Ereignisse</MudText>
+    @if (_events.Count == 0)
+    {
+        <MudText Typo="Typo.body2">Noch keine Ereignisse.</MudText>
+    }
+    @foreach (var entry in _events)
+    {
+        <MudText Typo="Typo.body2">@entry</MudText>
+    }
+</MudPaper>
+
+@code {
+    private const int MaxEvents = 20;
+    private readonly List<string> _events = [];
+    private string? _cardUid = "04A1B2C3";
+    private int _buttonId = 1;
+
+    protected override void OnInitialized() => InputSource.InputReceived += OnInputReceived;
+
+    private void PlaceCard()
+    {
+        RfidReader.PlaceCard(_cardUid!);
+        AddEvent($"Karte aufgelegt: {RfidReader.CurrentUid}");
+    }
+
+    private void RemoveCard()
+    {
+        RfidReader.RemoveCard();
+        AddEvent("Karte abgenommen");
+    }
+
+    private void OnInputReceived(object? sender, InputEvent e) =>
+        InvokeAsync(() =>
+        {
+            AddEvent(e.ToString());
+            StateHasChanged();
+        });
+
+    private void AddEvent(string text)
+    {
+        _events.Insert(0, $"{DateTime.Now:HH:mm:ss} {text}");
+        if (_events.Count > MaxEvents)
+        {
+            _events.RemoveAt(_events.Count - 1);
+        }
+    }
+
+    public void Dispose() => InputSource.InputReceived -= OnInputReceived;
+}

@@ -1,0 +1,17 @@
+@page "/hardware"
+@using Microsoft.Extensions.Options
+@using StoryBox.Hardware
+@inject IOptions<HardwareOptions> HardwareOptions
+
+<PageTitle>StoryBox – Hardware</PageTitle>
+
+<MudText Typo="Typo.h5" Class="mb-3">Hardware</MudText>
+
+@if (HardwareOptions.Value.UseFakes)
+{
+    <HardwareSimulator />
+}
+else
+{
+    <MudAlert Severity="Severity.Info">GPIO-Konfiguration folgt in Phase 6.</MudAlert>
+}

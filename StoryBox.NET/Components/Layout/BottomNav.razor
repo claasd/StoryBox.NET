@@ -1,0 +1,39 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<nav class="bottom-nav mud-elevation-8">
+    @foreach (var item in Items)
+    {
+        <a href="@item.Href" class="@(IsActive(item) ? "bottom-nav-item active" : "bottom-nav-item")">
+            <MudIcon Icon="@item.Icon" />
+            <span>@item.Label</span>
+        </a>
+    }
+</nav>
+
+@code {
+    private sealed record NavItem(string Href, string Label, string Icon);
+
+    private static readonly NavItem[] Items =
+    [
+        new("", "Player", Icons.Material.Filled.PlayCircle),
+        new("cards", "Karten", Icons.Material.Filled.Nfc),
+        new("audiobooks", "Hörbücher", Icons.Material.Filled.LibraryMusic),
+        new("hardware", "Hardware", Icons.Material.Filled.Memory),
+        new("settings", "Einstellungen", Icons.Material.Filled.Settings),
+    ];
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private bool IsActive(NavItem item)
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+        return item.Href.Length == 0
+            ? path.Length == 0
+            : path.StartsWith(item.Href, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}
