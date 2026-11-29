@@ -13,12 +13,13 @@ public static class HardwareConfigurationValidator
     /// <summary>SPI0 (MISO, MOSI, SCLK, CE0, CE1), used by the RFID reader.</summary>
     public static IReadOnlySet<int> ReservedPins { get; } = new HashSet<int> { 7, 8, 9, 10, 11 };
 
+    /// <summary>Pins with a special function; value = resource key of the reason.</summary>
     private static readonly Dictionary<int, string> DiscouragedPins = new()
     {
-        [2] = "I2C (fester Pull-up)",
-        [3] = "I2C (fester Pull-up)",
-        [14] = "UART",
-        [15] = "UART",
+        [2] = "Hw.Reason.I2c",
+        [3] = "Hw.Reason.I2c",
+        [14] = "Hw.Reason.Uart",
+        [15] = "Hw.Reason.Uart",
     };
 
     public static HardwareValidationResult Validate(HardwareConfiguration configuration)
@@ -29,44 +30,46 @@ public static class HardwareConfigurationValidator
 
         foreach (var button in configuration.Buttons)
         {
-            var name = string.IsNullOrWhiteSpace(button.Name) ? $"Taste {button.Id}" : button.Name.Trim();
+            var name = string.IsNullOrWhiteSpace(button.Name)
+                ? CoreText.Format("Hw.Owner.Button", button.Id)
+                : button.Name.Trim();
             if (string.IsNullOrWhiteSpace(button.Name))
             {
-                errors.Add($"{name}: Name fehlt.");
+                errors.Add(CoreText.Format("Hw.Error.NameMissing", name));
             }
 
             usages.Add((button.Pin, name));
             ValidateButton(button, name, errors);
         }
 
-        usages.Add((configuration.EncoderPinA, "Drehgeber A"));
-        usages.Add((configuration.EncoderPinB, "Drehgeber B"));
-        usages.Add((configuration.RfidResetPin, "RFID Reset"));
+        usages.Add((configuration.EncoderPinA, CoreText.Get("Hw.Owner.EncoderA")));
+        usages.Add((configuration.EncoderPinB, CoreText.Get("Hw.Owner.EncoderB")));
+        usages.Add((configuration.RfidResetPin, CoreText.Get("Hw.Owner.RfidReset")));
 
         if (configuration.RfidChipSelect is not (0 or 1))
         {
-            errors.Add("RFID Chip-Select muss 0 (CE0) oder 1 (CE1) sein.");
+            errors.Add(CoreText.Get("Hw.Error.ChipSelect"));
         }
 
         foreach (var (pin, owner) in usages)
         {
             if (pin < MinPin || pin > MaxPin)
             {
-                errors.Add($"{owner}: GPIO {pin} ist ungültig (erlaubt {MinPin}–{MaxPin}).");
+                errors.Add(CoreText.Format("Hw.Error.PinInvalid", owner, pin, MinPin, MaxPin));
             }
             else if (ReservedPins.Contains(pin))
             {
-                errors.Add($"{owner}: GPIO {pin} ist für SPI (RFID-Leser) reserviert.");
+                errors.Add(CoreText.Format("Hw.Error.PinReserved", owner, pin));
             }
             else if (DiscouragedPins.TryGetValue(pin, out var reason))
             {
-                warnings.Add($"{owner}: GPIO {pin} ist {reason} und nur bedingt geeignet.");
+                warnings.Add(CoreText.Format("Hw.Warning.PinDiscouraged", owner, pin, CoreText.Get(reason)));
             }
         }
 
         foreach (var group in usages.GroupBy(u => u.Pin).Where(g => g.Count() > 1))
         {
-            errors.Add($"GPIO {group.Key} ist mehrfach belegt: {string.Join(", ", group.Select(u => u.Owner))}.");
+            errors.Add(CoreText.Format("Hw.Error.PinDuplicate", group.Key, string.Join(", ", group.Select(u => u.Owner))));
         }
 
         return new HardwareValidationResult(errors, warnings);
@@ -74,20 +77,20 @@ public static class HardwareConfigurationValidator
 
     private static void ValidateButton(ButtonConfig button, string name, List<string> errors)
     {
-        ValidateParameter(button.ClickAction, button.ClickParam, $"{name} (Klick)", errors);
-        ValidateParameter(button.LongPressAction, button.LongPressParam, $"{name} (lang drücken)", errors);
+        ValidateParameter(button.ClickAction, button.ClickParam, CoreText.Format("Hw.Owner.Click", name), errors);
+        ValidateParameter(button.LongPressAction, button.LongPressParam, CoreText.Format("Hw.Owner.LongPress", name), errors);
 
         if (button.LongPressAction is not null && button.LongPressMs is null)
         {
-            errors.Add($"{name}: Haltedauer fehlt.");
+            errors.Add(CoreText.Format("Hw.Error.HoldMissing", name));
         }
         else if (button.LongPressAction is null && button.LongPressMs is not null)
         {
-            errors.Add($"{name}: Haltedauer ohne Aktion.");
+            errors.Add(CoreText.Format("Hw.Error.HoldWithoutAction", name));
         }
         else if (button.LongPressMs is { } ms && (ms < MinLongPressMs || ms > MaxLongPressMs))
         {
-            errors.Add($"{name}: Haltedauer muss zwischen {MinLongPressMs} und {MaxLongPressMs} ms liegen.");
+            errors.Add(CoreText.Format("Hw.Error.HoldRange", name, MinLongPressMs, MaxLongPressMs));
         }
     }
 
@@ -100,7 +103,7 @@ public static class HardwareConfigurationValidator
 
         if (value < definition.Min || value > definition.Max)
         {
-            errors.Add($"{owner}: {definition.Label} muss zwischen {definition.Min} und {definition.Max} liegen.");
+            errors.Add(CoreText.Format("Hw.Error.ParamRange", owner, definition.Label, definition.Min, definition.Max));
         }
     }
 }

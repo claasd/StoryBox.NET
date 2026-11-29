@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Action.Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Action.Label" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="AudiobookSelect.Label" xml:space="preserve">
+    <value>Audiobook</value>
+  </data>
+  <data name="Books.Created" xml:space="preserve">
+    <value>"{0}" created – now upload MP3 files</value>
+  </data>
+  <data name="Books.DeleteButton" xml:space="preserve">
+    <value>Delete permanently</value>
+  </data>
+  <data name="Books.DeleteConfirm" xml:space="preserve">
+    <value>Delete "{0}"? The folder "{1}" including all files ({2} MP3) will be deleted from the SD card. Assigned cards become free.</value>
+  </data>
+  <data name="Books.DeleteTitle" xml:space="preserve">
+    <value>Delete audiobook</value>
+  </data>
+  <data name="Books.Deleted" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="Books.Empty" xml:space="preserve">
+    <value>No audiobooks yet.</value>
+  </data>
+  <data name="Books.Folder" xml:space="preserve">
+    <value>Folder: {0}</value>
+  </data>
+  <data name="Books.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Books.Imported" xml:space="preserve">
+    <value>"{0}" imported</value>
+  </data>
+  <data name="Books.New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Books.NewFolders" xml:space="preserve">
+    <value>New folders on the SD card</value>
+  </data>
+  <data name="Books.NewTitle" xml:space="preserve">
+    <value>New audiobook</value>
+  </data>
+  <data name="Books.NoTracks" xml:space="preserve">
+    <value>No MP3 files yet. Upload them here or copy them via the network share into the folder "{0}".</value>
+  </data>
+  <data name="Books.ProgressAt" xml:space="preserve">
+    <value>{0} · at track {1}</value>
+  </data>
+  <data name="Books.ProgressCompleted" xml:space="preserve">
+    <value>{0} · finished</value>
+  </data>
+  <data name="Books.ProgressNew" xml:space="preserve">
+    <value>{0} · new</value>
+  </data>
+  <data name="Books.Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Books.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Books.ResetConfirm" xml:space="preserve">
+    <value>"{0}" starts from the beginning the next time the card is placed.</value>
+  </data>
+  <data name="Books.ResetProgress" xml:space="preserve">
+    <value>Reset progress</value>
+  </data>
+  <data name="Books.Title" xml:space="preserve">
+    <value>Audiobooks</value>
+  </data>
+  <data name="Books.TracksMany" xml:space="preserve">
+    <value>{0} tracks</value>
+  </data>
+  <data name="Books.TracksOne" xml:space="preserve">
+    <value>1 track</value>
+  </data>
+  <data name="Cards.All" xml:space="preserve">
+    <value>All cards</value>
+  </data>
+  <data name="Cards.Delete" xml:space="preserve">
+    <value>Delete card</value>
+  </data>
+  <data name="Cards.DeleteConfirm" xml:space="preserve">
+    <value>Delete card {0}? It will appear as a new card when placed again.</value>
+  </data>
+  <data name="Cards.Empty" xml:space="preserve">
+    <value>No cards known yet.</value>
+  </data>
+  <data name="Cards.LastScanned" xml:space="preserve">
+    <value>Last scanned card</value>
+  </data>
+  <data name="Cards.LastSeen" xml:space="preserve">
+    <value>last seen: {0}</value>
+  </data>
+  <data name="Cards.NoneScanned" xml:space="preserve">
+    <value>No card scanned yet. Place a card on the reader.</value>
+  </data>
+  <data name="Cards.OnReader" xml:space="preserve">
+    <value>on reader</value>
+  </data>
+  <data name="Cards.Removed" xml:space="preserve">
+    <value>removed</value>
+  </data>
+  <data name="Cards.Title" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="Common.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common.Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Common.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Common.NoChanges" xml:space="preserve">
+    <value>No changes</value>
+  </data>
+  <data name="Common.None" xml:space="preserve">
+    <value>– none –</value>
+  </data>
+  <data name="Common.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common.PageTitle" xml:space="preserve">
+    <value>StoryBox – {0}</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Error.RequestId" xml:space="preserve">
+    <value>Request ID:</value>
+  </data>
+  <data name="Error.Text" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="Error.Title" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Hw.AddButton" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="Hw.AudioOutput" xml:space="preserve">
+    <value>Audio output</value>
+  </data>
+  <data name="Hw.Buttons" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="Hw.Card" xml:space="preserve">
+    <value>Card:</value>
+  </data>
+  <data name="Hw.ChipSelect" xml:space="preserve">
+    <value>Chip select (SDA)</value>
+  </data>
+  <data name="Hw.Click" xml:space="preserve">
+    <value>Click</value>
+  </data>
+  <data name="Hw.DefaultDevice" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Hw.DeviceApplied" xml:space="preserve">
+    <value>Output device applied</value>
+  </data>
+  <data name="Hw.DeviceHint" xml:space="preserve">
+    <value>Applied immediately, at the latest with the next playback. "Default" only takes effect after a restart.</value>
+  </data>
+  <data name="Hw.DeviceNotFound" xml:space="preserve">
+    <value>{0} (not found)</value>
+  </data>
+  <data name="Hw.DevicesFailed" xml:space="preserve">
+    <value>Audio devices could not be read: {0}</value>
+  </data>
+  <data name="Hw.Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Hw.Encoder" xml:space="preserve">
+    <value>Rotary encoder (volume)</value>
+  </data>
+  <data name="Hw.EncoderHint" xml:space="preserve">
+    <value>Wrong direction? Swap pin A and B.</value>
+  </data>
+  <data name="Hw.EventClick" xml:space="preserve">
+    <value>{0}: click</value>
+  </data>
+  <data name="Hw.EventEncoder" xml:space="preserve">
+    <value>Rotary encoder: {0} ({1})</value>
+  </data>
+  <data name="Hw.EventLongPress" xml:space="preserve">
+    <value>{0}: long press</value>
+  </data>
+  <data name="Hw.HoldTime" xml:space="preserve">
+    <value>Hold time [ms]</value>
+  </data>
+  <data name="Hw.Left" xml:space="preserve">
+    <value>left</value>
+  </data>
+  <data name="Hw.LiveHint" xml:space="preserve">
+    <value>Press a button or turn the rotary encoder.</value>
+  </data>
+  <data name="Hw.LiveTest" xml:space="preserve">
+    <value>Live test</value>
+  </data>
+  <data name="Hw.LongPress" xml:space="preserve">
+    <value>Long press</value>
+  </data>
+  <data name="Hw.NewButtonName" xml:space="preserve">
+    <value>Button {0}</value>
+  </data>
+  <data name="Hw.NoCard" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Hw.OutputDevice" xml:space="preserve">
+    <value>Output device</value>
+  </data>
+  <data name="Hw.Pin" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="Hw.ReloadDevices" xml:space="preserve">
+    <value>Reload devices</value>
+  </data>
+  <data name="Hw.RemoveButton" xml:space="preserve">
+    <value>Remove button</value>
+  </data>
+  <data name="Hw.ResetPin" xml:space="preserve">
+    <value>Reset pin (RST)</value>
+  </data>
+  <data name="Hw.Rfid" xml:space="preserve">
+    <value>RFID reader (MFRC522, SPI0)</value>
+  </data>
+  <data name="Hw.Right" xml:space="preserve">
+    <value>right</value>
+  </data>
+  <data name="Hw.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Hw.Title" xml:space="preserve">
+    <value>Hardware</value>
+  </data>
+  <data name="Layout.Error" xml:space="preserve">
+    <value>An unexpected error has occurred.</value>
+  </data>
+  <data name="Layout.Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="Nav.Audiobooks" xml:space="preserve">
+    <value>Audiobooks</value>
+  </data>
+  <data name="Nav.Cards" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="Nav.Hardware" xml:space="preserve">
+    <value>Hardware</value>
+  </data>
+  <data name="Nav.Player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="NewBook.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="NewBook.Folder" xml:space="preserve">
+    <value>Folder on the SD card</value>
+  </data>
+  <data name="NewBook.FolderHint" xml:space="preserve">
+    <value>Will be created. Upload the MP3 files afterwards.</value>
+  </data>
+  <data name="NotFound.Text" xml:space="preserve">
+    <value>Sorry, the page you are looking for does not exist.</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="Player.AssignNow" xml:space="preserve">
+    <value>Assign now</value>
+  </data>
+  <data name="Player.Back" xml:space="preserve">
+    <value>30 seconds back</value>
+  </data>
+  <data name="Player.CardPresent" xml:space="preserve">
+    <value>Card on reader</value>
+  </data>
+  <data name="Player.CardRemoved" xml:space="preserve">
+    <value>Card removed</value>
+  </data>
+  <data name="Player.Forward" xml:space="preserve">
+    <value>30 seconds forward</value>
+  </data>
+  <data name="Player.Idle" xml:space="preserve">
+    <value>Place a card to start an audiobook.</value>
+  </data>
+  <data name="Player.Next" xml:space="preserve">
+    <value>Next track</value>
+  </data>
+  <data name="Player.NoAudiobook" xml:space="preserve">
+    <value>No audiobook</value>
+  </data>
+  <data name="Player.NoTracks" xml:space="preserve">
+    <value>The folder of this audiobook contains no MP3 files.</value>
+  </data>
+  <data name="Player.NotAssigned" xml:space="preserve">
+    <value>This card is not assigned to an audiobook yet.</value>
+  </data>
+  <data name="Player.PlayPause" xml:space="preserve">
+    <value>Play/Pause</value>
+  </data>
+  <data name="Player.Previous" xml:space="preserve">
+    <value>Previous track</value>
+  </data>
+  <data name="Player.Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Player.RestartBook" xml:space="preserve">
+    <value>Restart audiobook</value>
+  </data>
+  <data name="Player.RestartConfirm" xml:space="preserve">
+    <value>The audiobook starts again with the first track.</value>
+  </data>
+  <data name="Player.Title" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="Player.TrackOf" xml:space="preserve">
+    <value>Track {0} of {1}</value>
+  </data>
+  <data name="Player.Volume" xml:space="preserve">
+    <value>Volume: {0} %</value>
+  </data>
+  <data name="Reconnect.Failed" xml:space="preserve">
+    <value>No connection.</value>
+  </data>
+  <data name="Reconnect.FirstAttempt" xml:space="preserve">
+    <value>Reconnecting to StoryBox …</value>
+  </data>
+  <data name="Reconnect.Hint" xml:space="preserve">
+    <value>Please retry or reload the page.</value>
+  </data>
+  <data name="Reconnect.Paused" xml:space="preserve">
+    <value>The session has been paused by the server.</value>
+  </data>
+  <data name="Reconnect.Repeated" xml:space="preserve">
+    <value>Reconnect failed … retrying in</value>
+  </data>
+  <data name="Reconnect.Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Reconnect.ResumeFailed" xml:space="preserve">
+    <value>Failed to resume the session.</value>
+  </data>
+  <data name="Reconnect.Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Reconnect.Seconds" xml:space="preserve">
+    <value>seconds.</value>
+  </data>
+  <data name="Settings.Category.Audio" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Settings.Category.General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings.Category.Playback" xml:space="preserve">
+    <value>Playback</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Sim.Active" xml:space="preserve">
+    <value>Simulated hardware active</value>
+  </data>
+  <data name="Sim.Buttons" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="Sim.CardUid" xml:space="preserve">
+    <value>Card UID</value>
+  </data>
+  <data name="Sim.Click" xml:space="preserve">
+    <value>Click</value>
+  </data>
+  <data name="Sim.Encoder" xml:space="preserve">
+    <value>Rotary encoder</value>
+  </data>
+  <data name="Sim.Left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Sim.Long" xml:space="preserve">
+    <value>Long</value>
+  </data>
+  <data name="Sim.Place" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Sim.Placed" xml:space="preserve">
+    <value>Placed:</value>
+  </data>
+  <data name="Sim.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Sim.Right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Sim.Title" xml:space="preserve">
+    <value>Simulator</value>
+  </data>
+  <data name="Status.CardNotAssigned" xml:space="preserve">
+    <value>Card not assigned</value>
+  </data>
+  <data name="Status.Finished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="Status.Idle" xml:space="preserve">
+    <value>No card</value>
+  </data>
+  <data name="Status.NoTracks" xml:space="preserve">
+    <value>Folder empty</value>
+  </data>
+  <data name="Status.Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Status.Playing" xml:space="preserve">
+    <value>Playing</value>
+  </data>
+  <data name="Upload.Aborted" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Upload.Button" xml:space="preserve">
+    <value>Upload MP3s</value>
+  </data>
+  <data name="Upload.Error" xml:space="preserve">
+    <value>Error {0}</value>
+  </data>
+  <data name="Upload.NetworkError" xml:space="preserve">
+    <value>Network error</value>
+  </data>
+  <data name="Upload.Overwrite" xml:space="preserve">
+    <value>Overwrite existing</value>
+  </data>
+  <data name="Upload.Skipped" xml:space="preserve">
+    <value>already exists, skipped</value>
+  </data>
+  <data name="Upload.Start" xml:space="preserve">
+    <value>Upload {0} file(s)</value>
+  </data>
+  <data name="Upload.Total" xml:space="preserve">
+    <value>Total: {0} of {1}</value>
+  </data>
+</root>

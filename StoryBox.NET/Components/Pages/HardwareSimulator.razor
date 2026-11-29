@@ -3,39 +3,39 @@
 @inject FakeRfidReader RfidReader
 @inject FakeInputSource InputSource
 
-<MudText Typo="Typo.h6" Class="mt-3 mb-2">Simulator</MudText>
-<MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">Simulierte Hardware aktiv</MudAlert>
+<MudText Typo="Typo.h6" Class="mt-3 mb-2">@L["Sim.Title"]</MudText>
+<MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@L["Sim.Active"]</MudAlert>
 
 <MudPaper Class="pa-3 mb-2" Elevation="1">
     <MudText Typo="Typo.subtitle2">RFID</MudText>
-    <MudText Typo="Typo.body2" Class="mb-2">Aufgelegt: <b>@(RfidReader.CurrentUid ?? "keine")</b></MudText>
-    <MudTextField @bind-Value="_cardUid" Label="Karten-UID" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    <MudText Typo="Typo.body2" Class="mb-2">@L["Sim.Placed"] <b>@(RfidReader.CurrentUid ?? L["Hw.NoCard"])</b></MudText>
+    <MudTextField @bind-Value="_cardUid" Label="@L["Sim.CardUid"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
     <MudStack Row="true" Class="mt-2">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
-                   Disabled="string.IsNullOrWhiteSpace(_cardUid)" OnClick="() => RfidReader.PlaceCard(_cardUid!)">Auflegen</MudButton>
-        <MudButton Variant="Variant.Outlined" FullWidth="true" OnClick="RfidReader.RemoveCard">Abnehmen</MudButton>
+                   Disabled="string.IsNullOrWhiteSpace(_cardUid)" OnClick="() => RfidReader.PlaceCard(_cardUid!)">@L["Sim.Place"]</MudButton>
+        <MudButton Variant="Variant.Outlined" FullWidth="true" OnClick="RfidReader.RemoveCard">@L["Sim.Remove"]</MudButton>
     </MudStack>
 </MudPaper>
 
 <MudPaper Class="pa-3 mb-2" Elevation="1">
-    <MudText Typo="Typo.subtitle2">Tasten</MudText>
+    <MudText Typo="Typo.subtitle2">@L["Sim.Buttons"]</MudText>
     @foreach (var button in Buttons)
     {
         <MudStack Row="true" AlignItems="AlignItems.Center" Class="mt-1">
             <MudText Typo="Typo.body2" Class="flex-grow-1">@button.Name</MudText>
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => InputSource.Click(button.Id)">Klick</MudButton>
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => InputSource.LongPress(button.Id)">Lang</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => InputSource.Click(button.Id)">@L["Sim.Click"]</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => InputSource.LongPress(button.Id)">@L["Sim.Long"]</MudButton>
         </MudStack>
     }
 </MudPaper>
 
 <MudPaper Class="pa-3 mb-2" Elevation="1">
-    <MudText Typo="Typo.subtitle2">Drehgeber</MudText>
+    <MudText Typo="Typo.subtitle2">@L["Sim.Encoder"]</MudText>
     <MudStack Row="true" Class="mt-2">
         <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Filled.RotateLeft"
-                   OnClick="() => InputSource.Rotate(-1)">Links</MudButton>
+                   OnClick="() => InputSource.Rotate(-1)">@L["Sim.Left"]</MudButton>
         <MudButton Variant="Variant.Outlined" FullWidth="true" EndIcon="@Icons.Material.Filled.RotateRight"
-                   OnClick="() => InputSource.Rotate(1)">Rechts</MudButton>
+                   OnClick="() => InputSource.Rotate(1)">@L["Sim.Right"]</MudButton>
     </MudStack>
 </MudPaper>
 

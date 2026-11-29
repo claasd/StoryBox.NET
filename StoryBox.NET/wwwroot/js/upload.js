@@ -28,7 +28,7 @@ async function run(input, baseUrl, overwrite, dotnet) {
     const files = Array.from(input.files);
     for (let i = 0; i < files.length; i++) {
         const result = state.cancelled
-            ? { status: 0, message: 'Abgebrochen' }
+            ? { status: 0, message: 'aborted' }
             : await send(files[i], `${baseUrl}/${encodeURIComponent(files[i].name)}?overwrite=${overwrite}`, i, state, dotnet);
         await dotnet.invokeMethodAsync('FileCompleted', i, result.status, result.message);
     }
@@ -58,8 +58,9 @@ function send(file, url, index, state, dotnet) {
             }
         };
         xhr.onload = () => resolve({ status: xhr.status, message: xhr.responseText });
-        xhr.onerror = () => resolve({ status: 0, message: 'Netzwerkfehler' });
-        xhr.onabort = () => resolve({ status: 0, message: 'Abgebrochen' });
+        // Codes, translated by the .NET component.
+        xhr.onerror = () => resolve({ status: 0, message: 'network' });
+        xhr.onabort = () => resolve({ status: 0, message: 'aborted' });
 
         xhr.open('PUT', url);
         xhr.setRequestHeader('Content-Type', 'application/octet-stream');

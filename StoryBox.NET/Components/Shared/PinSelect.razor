@@ -1,5 +1,5 @@
 @* GPIO selection; pins used elsewhere are hidden. *@
-<MudSelect T="int" Value="Value" ValueChanged="ValueChanged" Label="@Label" Variant="Variant.Outlined"
+<MudSelect T="int" Value="Value" ValueChanged="ValueChanged" Label="@(Label ?? L["Hw.Pin"])" Variant="Variant.Outlined"
            Margin="Margin.Dense" ToStringFunc="GpioPins.Label" Class="@Class">
     @foreach (var pin in GpioPins.Assignable.Where(p => p == Value || !UsedPins.Contains(p)))
     {
@@ -9,7 +9,7 @@
 
 @code {
     [Parameter]
-    public string Label { get; set; } = "Pin";
+    public string? Label { get; set; }
 
     [Parameter]
     public int Value { get; set; }

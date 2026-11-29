@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
+using StoryBox.Core;
 using StoryBox.Core.Library;
 
 namespace StoryBox.NET.Api;
@@ -38,7 +39,7 @@ public static class UploadEndpoints
         {
             await audiobooks.AddTrackAsync(
                 id, fileName, context.Request.Body, context.Request.ContentLength, overwrite ?? false, cancellationToken);
-            return Results.Text($"„{fileName}“ hochgeladen.", statusCode: StatusCodes.Status201Created);
+            return Results.Text(CoreText.Format("Upload.Done", fileName), statusCode: StatusCodes.Status201Created);
         }
         catch (TrackUploadException ex)
         {
@@ -55,12 +56,12 @@ public static class UploadEndpoints
         }
         catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status413PayloadTooLarge)
         {
-            return Results.Text($"„{fileName}“ ist größer als {options.Value.MaxUploadMb} MB.", statusCode: ex.StatusCode);
+            return Results.Text(CoreText.Format("Upload.TooLarge", fileName, options.Value.MaxUploadMb), statusCode: ex.StatusCode);
         }
         catch (IOException ex) when (!cancellationToken.IsCancellationRequested)
         {
             loggerFactory.CreateLogger(typeof(UploadEndpoints)).LogError(ex, "Upload of {File} failed", fileName);
-            return Results.Text($"Speichern fehlgeschlagen: {ex.Message}", statusCode: StatusCodes.Status500InternalServerError);
+            return Results.Text(CoreText.Format("Upload.SaveFailed", ex.Message), statusCode: StatusCodes.Status500InternalServerError);
         }
     }
 }

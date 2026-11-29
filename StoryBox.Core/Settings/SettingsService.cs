@@ -22,6 +22,8 @@ public sealed class SettingsService(ISettingsStore store, ILogger<SettingsServic
 
     public string Get(StringSetting setting) => _snapshot.Get(setting);
 
+    public string Get(ChoiceSetting setting) => _snapshot.Get(setting);
+
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         var stored = await store.LoadAllAsync(cancellationToken);
@@ -77,7 +79,7 @@ public sealed class SettingsService(ISettingsStore store, ILogger<SettingsServic
                 }
                 else
                 {
-                    fieldErrors[definition.Key] = error ?? "Ungültiger Wert.";
+                    fieldErrors[definition.Key] = error ?? CoreText.Get("Settings.Error.Invalid");
                 }
             }
 

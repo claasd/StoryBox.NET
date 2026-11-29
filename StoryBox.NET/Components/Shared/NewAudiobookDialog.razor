@@ -3,18 +3,18 @@
 <MudDialog>
     <DialogContent>
         <MudStack>
-            <MudTextField T="string" Value="_name" ValueChanged="OnNameChanged" Label="Name"
+            <MudTextField T="string" Value="_name" ValueChanged="OnNameChanged" Label="@L["Common.Name"]"
                           Variant="Variant.Outlined" AutoFocus="true" Immediate="true" />
-            <MudTextField T="string" Value="_folder" ValueChanged="OnFolderChanged" Label="Ordner auf der SD-Karte"
+            <MudTextField T="string" Value="_folder" ValueChanged="OnFolderChanged" Label="@L["NewBook.Folder"]"
                           Variant="Variant.Outlined" Immediate="true"
                           Error="_folderError is not null" ErrorText="@_folderError"
-                          HelperText="Wird angelegt. MP3-Dateien dann über die Freigabe hineinkopieren." />
+                          HelperText="@L["NewBook.FolderHint"]" />
         </MudStack>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="() => MudDialog.Cancel()">Abbrechen</MudButton>
+        <MudButton OnClick="() => MudDialog.Cancel()">@L["Common.Cancel"]</MudButton>
         <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="!IsValid"
-                   OnClick="() => MudDialog.Close(DialogResult.Ok(new NewAudiobook(_name.Trim(), _folder)))">Anlegen</MudButton>
+                   OnClick="() => MudDialog.Close(DialogResult.Ok(new NewAudiobook(_name.Trim(), _folder)))">@L["NewBook.Create"]</MudButton>
     </DialogActions>
 </MudDialog>
 

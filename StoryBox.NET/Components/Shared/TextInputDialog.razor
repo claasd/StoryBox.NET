@@ -3,9 +3,9 @@
         <MudTextField @bind-Value="Value" Label="@Label" Variant="Variant.Outlined" AutoFocus="true" Immediate="true" />
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="() => MudDialog.Cancel()">Abbrechen</MudButton>
+        <MudButton OnClick="() => MudDialog.Cancel()">@L["Common.Cancel"]</MudButton>
         <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="string.IsNullOrWhiteSpace(Value)"
-                   OnClick="() => MudDialog.Close(DialogResult.Ok(Value!.Trim()))">OK</MudButton>
+                   OnClick="() => MudDialog.Close(DialogResult.Ok(Value!.Trim()))">@L["Common.Ok"]</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -14,7 +14,7 @@
     private IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter]
-    public string Label { get; set; } = "Name";
+    public string? Label { get; set; }
 
     [Parameter]
     public string? Value { get; set; }

@@ -86,7 +86,7 @@ public sealed class FileSystemAudiobookLibrary(IOptions<LibraryOptions> options)
         var target = Path.Combine(folder, fileName);
         if (!overwrite && File.Exists(target))
         {
-            throw new TrackUploadException(TrackUploadError.AlreadyExists, $"„{fileName}“ existiert bereits.");
+            throw new TrackUploadException(TrackUploadError.AlreadyExists, CoreText.Format("Upload.Exists", fileName));
         }
 
         if (length is { } expected && new DriveInfo(folder).AvailableFreeSpace < expected + FreeSpaceReserveBytes)
@@ -130,13 +130,13 @@ public sealed class FileSystemAudiobookLibrary(IOptions<LibraryOptions> options)
         }
 
         TrackUploadException TooLarge() =>
-            new(TrackUploadError.TooLarge, $"„{fileName}“ ist größer als {options.Value.MaxUploadMb} MB.");
+            new(TrackUploadError.TooLarge, CoreText.Format("Upload.TooLarge", fileName, options.Value.MaxUploadMb));
     }
 
     private const long FreeSpaceReserveBytes = 50L * 1024 * 1024;
 
     private static TrackUploadException DiskFull(Exception? inner) =>
-        new(TrackUploadError.DiskFull, "Nicht genug freier Speicher auf der SD-Karte.", inner);
+        new(TrackUploadError.DiskFull, CoreText.Get("Upload.DiskFull"), inner);
 
     // ERROR_DISK_FULL / ERROR_HANDLE_DISK_FULL on Windows, ENOSPC on Linux.
     private static bool IsDiskFull(IOException ex) => (ex.HResult & 0xFFFF) is 0x70 or 0x27 or 28;

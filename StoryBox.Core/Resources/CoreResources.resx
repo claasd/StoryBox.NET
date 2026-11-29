@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Action.NextTrack" xml:space="preserve">
+    <value>Next track</value>
+  </data>
+  <data name="Action.Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Action.Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Action.PlayPause" xml:space="preserve">
+    <value>Play/Pause</value>
+  </data>
+  <data name="Action.PrevTrack" xml:space="preserve">
+    <value>Previous track</value>
+  </data>
+  <data name="Action.RestartBook" xml:space="preserve">
+    <value>Restart audiobook</value>
+  </data>
+  <data name="Action.RestartTrack" xml:space="preserve">
+    <value>Restart track</value>
+  </data>
+  <data name="Action.Seek" xml:space="preserve">
+    <value>Seek</value>
+  </data>
+  <data name="Action.VolumeDown" xml:space="preserve">
+    <value>Volume down</value>
+  </data>
+  <data name="Action.VolumeUp" xml:space="preserve">
+    <value>Volume up</value>
+  </data>
+  <data name="ActionParam.Seconds" xml:space="preserve">
+    <value>Seconds (+ forward / − back)</value>
+  </data>
+  <data name="ActionParam.Step" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="Audio.SimulatedDevice" xml:space="preserve">
+    <value>Simulated device</value>
+  </data>
+  <data name="Audiobook.DeleteFailed" xml:space="preserve">
+    <value>The folder '{0}' could not be deleted: {1}</value>
+  </data>
+  <data name="Audiobook.FolderInUse" xml:space="preserve">
+    <value>The folder '{0}' is already assigned to an audiobook.</value>
+  </data>
+  <data name="Audiobook.NameMissing" xml:space="preserve">
+    <value>Name is missing.</value>
+  </data>
+  <data name="Audiobook.NotFound" xml:space="preserve">
+    <value>Audiobook not found.</value>
+  </data>
+  <data name="Hw.Component.Configuration" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="Hw.Component.Encoder" xml:space="preserve">
+    <value>Rotary encoder</value>
+  </data>
+  <data name="Hw.Component.Gpio" xml:space="preserve">
+    <value>GPIO</value>
+  </data>
+  <data name="Hw.Component.Rfid" xml:space="preserve">
+    <value>RFID</value>
+  </data>
+  <data name="Hw.Component.Simulation" xml:space="preserve">
+    <value>Simulation</value>
+  </data>
+  <data name="Hw.Error.ChipSelect" xml:space="preserve">
+    <value>RFID chip select must be 0 (CE0) or 1 (CE1).</value>
+  </data>
+  <data name="Hw.Error.HoldMissing" xml:space="preserve">
+    <value>{0}: hold time is missing.</value>
+  </data>
+  <data name="Hw.Error.HoldRange" xml:space="preserve">
+    <value>{0}: hold time must be between {1} and {2} ms.</value>
+  </data>
+  <data name="Hw.Error.HoldWithoutAction" xml:space="preserve">
+    <value>{0}: hold time without action.</value>
+  </data>
+  <data name="Hw.Error.NameMissing" xml:space="preserve">
+    <value>{0}: name is missing.</value>
+  </data>
+  <data name="Hw.Error.ParamRange" xml:space="preserve">
+    <value>{0}: {1} must be between {2} and {3}.</value>
+  </data>
+  <data name="Hw.Error.PinDuplicate" xml:space="preserve">
+    <value>GPIO {0} is used more than once: {1}.</value>
+  </data>
+  <data name="Hw.Error.PinInvalid" xml:space="preserve">
+    <value>{0}: GPIO {1} is invalid (allowed {2}–{3}).</value>
+  </data>
+  <data name="Hw.Error.PinReserved" xml:space="preserve">
+    <value>{0}: GPIO {1} is reserved for SPI (RFID reader).</value>
+  </data>
+  <data name="Hw.Owner.Button" xml:space="preserve">
+    <value>Button {0}</value>
+  </data>
+  <data name="Hw.Owner.Click" xml:space="preserve">
+    <value>{0} (click)</value>
+  </data>
+  <data name="Hw.Owner.EncoderA" xml:space="preserve">
+    <value>Encoder A</value>
+  </data>
+  <data name="Hw.Owner.EncoderB" xml:space="preserve">
+    <value>Encoder B</value>
+  </data>
+  <data name="Hw.Owner.LongPress" xml:space="preserve">
+    <value>{0} (long press)</value>
+  </data>
+  <data name="Hw.Owner.RfidReset" xml:space="preserve">
+    <value>RFID reset</value>
+  </data>
+  <data name="Hw.Reason.I2c" xml:space="preserve">
+    <value>I2C (fixed pull-up)</value>
+  </data>
+  <data name="Hw.Reason.Uart" xml:space="preserve">
+    <value>UART</value>
+  </data>
+  <data name="Hw.Simulation.Active" xml:space="preserve">
+    <value>Simulated hardware active</value>
+  </data>
+  <data name="Hw.Warning.PinDiscouraged" xml:space="preserve">
+    <value>{0}: GPIO {1} is {2} and only partly suitable.</value>
+  </data>
+  <data name="Name.Edges" xml:space="preserve">
+    <value>{0} must not start or end with a space or dot.</value>
+  </data>
+  <data name="Name.Extension" xml:space="preserve">
+    <value>Only {0} files are allowed.</value>
+  </data>
+  <data name="Name.File" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="Name.Folder" xml:space="preserve">
+    <value>Folder name</value>
+  </data>
+  <data name="Name.InvalidChars" xml:space="preserve">
+    <value>{0} contains invalid characters (&lt; &gt; : " / \ | ? *).</value>
+  </data>
+  <data name="Name.LeadingDot" xml:space="preserve">
+    <value>{0} must not start with a dot.</value>
+  </data>
+  <data name="Name.Missing" xml:space="preserve">
+    <value>{0} is missing.</value>
+  </data>
+  <data name="Name.TooLong" xml:space="preserve">
+    <value>{0} must be at most {1} characters long.</value>
+  </data>
+  <data name="Setting.audio.defaultVolume" xml:space="preserve">
+    <value>Start volume</value>
+  </data>
+  <data name="Setting.audio.maxVolume" xml:space="preserve">
+    <value>Maximum volume</value>
+  </data>
+  <data name="Setting.audio.minVolume" xml:space="preserve">
+    <value>Minimum volume</value>
+  </data>
+  <data name="Setting.audio.outputDevice" xml:space="preserve">
+    <value>Audio output device</value>
+  </data>
+  <data name="Setting.audio.volumeStep" xml:space="preserve">
+    <value>Volume step</value>
+  </data>
+  <data name="Setting.audio.volumeStep.Description" xml:space="preserve">
+    <value>Change per detent of the rotary encoder.</value>
+  </data>
+  <data name="Setting.gpio.encoder.pinA" xml:space="preserve">
+    <value>Encoder pin A</value>
+  </data>
+  <data name="Setting.gpio.encoder.pinB" xml:space="preserve">
+    <value>Encoder pin B</value>
+  </data>
+  <data name="Setting.gpio.rfid.chipSelect" xml:space="preserve">
+    <value>RFID chip select (CE)</value>
+  </data>
+  <data name="Setting.gpio.rfid.resetPin" xml:space="preserve">
+    <value>RFID reset pin</value>
+  </data>
+  <data name="Setting.playback.resumeRewindSeconds" xml:space="preserve">
+    <value>Rewind when resuming</value>
+  </data>
+  <data name="Setting.playback.savePositionIntervalSeconds" xml:space="preserve">
+    <value>Save position every</value>
+  </data>
+  <data name="Setting.ui.language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Setting.ui.language.de" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="Setting.ui.language.en" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings.Error.Boolean" xml:space="preserve">
+    <value>Please specify 'true' or 'false'.</value>
+  </data>
+  <data name="Settings.Error.Choice" xml:space="preserve">
+    <value>Invalid selection.</value>
+  </data>
+  <data name="Settings.Error.Empty" xml:space="preserve">
+    <value>Value must not be empty.</value>
+  </data>
+  <data name="Settings.Error.Integer" xml:space="preserve">
+    <value>Please enter a whole number.</value>
+  </data>
+  <data name="Settings.Error.Invalid" xml:space="preserve">
+    <value>Invalid value.</value>
+  </data>
+  <data name="Settings.Error.MaxLength" xml:space="preserve">
+    <value>At most {0} characters.</value>
+  </data>
+  <data name="Settings.Error.MinMax" xml:space="preserve">
+    <value>Minimum volume must be lower than maximum volume.</value>
+  </data>
+  <data name="Settings.Error.Range" xml:space="preserve">
+    <value>Value must be between {0} and {1}.</value>
+  </data>
+  <data name="Settings.Error.StartVolume" xml:space="preserve">
+    <value>Start volume must be between minimum and maximum volume.</value>
+  </data>
+  <data name="Upload.DiskFull" xml:space="preserve">
+    <value>Not enough free space on the SD card.</value>
+  </data>
+  <data name="Upload.Done" xml:space="preserve">
+    <value>"{0}" uploaded.</value>
+  </data>
+  <data name="Upload.Exists" xml:space="preserve">
+    <value>"{0}" already exists.</value>
+  </data>
+  <data name="Upload.SaveFailed" xml:space="preserve">
+    <value>Saving failed: {0}</value>
+  </data>
+  <data name="Upload.TooLarge" xml:space="preserve">
+    <value>"{0}" is larger than {1} MB.</value>
+  </data>
+</root>

@@ -1,55 +1,59 @@
 namespace StoryBox.Core.Settings;
 
 /// <summary>
-/// Registry of all known settings.
+/// Registry of all known settings. Labels come from the core resources (<c>Setting.{Key}</c>).
 /// </summary>
 public static class StoryBoxSettings
 {
+    // --- General ---
+
+    /// <summary>Language of the web UI and of messages (global for all devices).</summary>
+    public static readonly ChoiceSetting Language = new(
+        "ui.language", SettingCategory.General, Default: "en", Options: ["en", "de"]);
+
     // --- Audio ---
 
     public static readonly IntSetting DefaultVolume = new(
-        "audio.defaultVolume", SettingCategory.Audio, "Start-Lautstärke", Default: 40, Min: 0, Max: 100, Unit: "%");
+        "audio.defaultVolume", SettingCategory.Audio, Default: 40, Min: 0, Max: 100, Unit: "%");
 
     public static readonly IntSetting MinVolume = new(
-        "audio.minVolume", SettingCategory.Audio, "Minimale Lautstärke", Default: 0, Min: 0, Max: 100, Unit: "%");
+        "audio.minVolume", SettingCategory.Audio, Default: 0, Min: 0, Max: 100, Unit: "%");
 
     public static readonly IntSetting MaxVolume = new(
-        "audio.maxVolume", SettingCategory.Audio, "Maximale Lautstärke", Default: 80, Min: 1, Max: 100, Unit: "%");
+        "audio.maxVolume", SettingCategory.Audio, Default: 80, Min: 1, Max: 100, Unit: "%");
 
     public static readonly IntSetting VolumeStep = new(
-        "audio.volumeStep", SettingCategory.Audio, "Lautstärke-Schritt", Default: 5, Min: 1, Max: 25, Unit: "%",
-        Description: "Änderung pro Rastung des Drehgebers.");
+        "audio.volumeStep", SettingCategory.Audio, Default: 5, Min: 1, Max: 25, Unit: "%");
 
     // --- Playback ---
 
     public static readonly IntSetting ResumeRewindSeconds = new(
-        "playback.resumeRewindSeconds", SettingCategory.Playback, "Rücksprung beim Fortsetzen",
-        Default: 5, Min: 0, Max: 60, Unit: "s");
+        "playback.resumeRewindSeconds", SettingCategory.Playback, Default: 5, Min: 0, Max: 60, Unit: "s");
 
     public static readonly IntSetting SavePositionIntervalSeconds = new(
-        "playback.savePositionIntervalSeconds", SettingCategory.Playback, "Position speichern alle",
-        Default: 30, Min: 5, Max: 600, Unit: "s");
+        "playback.savePositionIntervalSeconds", SettingCategory.Playback, Default: 30, Min: 5, Max: 600, Unit: "s");
 
     // --- Hardware (edited on the hardware page) ---
 
     public static readonly IntSetting EncoderPinA = new(
-        "gpio.encoder.pinA", SettingCategory.Hardware, "Drehgeber Pin A", Default: 17, Min: 2, Max: 27);
+        "gpio.encoder.pinA", SettingCategory.Hardware, Default: 17, Min: 2, Max: 27);
 
     public static readonly IntSetting EncoderPinB = new(
-        "gpio.encoder.pinB", SettingCategory.Hardware, "Drehgeber Pin B", Default: 27, Min: 2, Max: 27);
+        "gpio.encoder.pinB", SettingCategory.Hardware, Default: 27, Min: 2, Max: 27);
 
     public static readonly IntSetting RfidResetPin = new(
-        "gpio.rfid.resetPin", SettingCategory.Hardware, "RFID Reset-Pin", Default: 25, Min: 2, Max: 27);
+        "gpio.rfid.resetPin", SettingCategory.Hardware, Default: 25, Min: 2, Max: 27);
 
     public static readonly IntSetting RfidChipSelect = new(
-        "gpio.rfid.chipSelect", SettingCategory.Hardware, "RFID Chip-Select (CE)", Default: 0, Min: 0, Max: 1);
+        "gpio.rfid.chipSelect", SettingCategory.Hardware, Default: 0, Min: 0, Max: 1);
 
     /// <summary>Device id as reported by the player; empty = default device.</summary>
     public static readonly StringSetting AudioOutputDevice = new(
-        "audio.outputDevice", SettingCategory.Hardware, "Audio-Ausgabegerät", Default: "", MaxLength: 512, AllowEmpty: true);
+        "audio.outputDevice", SettingCategory.Hardware, Default: "", MaxLength: 512, AllowEmpty: true);
 
     public static IReadOnlyList<SettingDefinition> All { get; } =
     [
+        Language,
         DefaultVolume, MinVolume, MaxVolume, VolumeStep,
         ResumeRewindSeconds, SavePositionIntervalSeconds,
         EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice,
@@ -72,11 +76,11 @@ public static class StoryBoxSettings
         var start = settings.Get(DefaultVolume);
         if (min >= max)
         {
-            errors.Add("Minimale Lautstärke muss kleiner als die maximale sein.");
+            errors.Add(CoreText.Get("Settings.Error.MinMax"));
         }
         else if (start < min || start > max)
         {
-            errors.Add("Start-Lautstärke muss zwischen minimaler und maximaler Lautstärke liegen.");
+            errors.Add(CoreText.Get("Settings.Error.StartVolume"));
         }
 
         // Pin conflicts are validated by HardwareConfigurationValidator (including buttons).

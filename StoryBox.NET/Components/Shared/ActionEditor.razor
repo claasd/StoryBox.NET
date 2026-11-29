@@ -2,9 +2,9 @@
 
 @* Action selection plus its optional parameter. *@
 <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start">
-    <MudSelect T="ButtonAction?" Value="Action" ValueChanged="OnActionChanged" Label="@Label"
+    <MudSelect T="ButtonAction?" Value="Action" ValueChanged="OnActionChanged" Label="@(Label ?? L["Action.Label"])"
                Variant="Variant.Outlined" Margin="Margin.Dense" Class="flex-grow-1" ToStringFunc="Display">
-        <MudSelectItem T="ButtonAction?" Value="null">– keine –</MudSelectItem>
+        <MudSelectItem T="ButtonAction?" Value="null">@L["Common.None"]</MudSelectItem>
         @foreach (var definition in ActionDefinitions.All)
         {
             <MudSelectItem T="ButtonAction?" Value="definition.Action">@definition.Label</MudSelectItem>
@@ -14,14 +14,14 @@
     {
         <MudNumericField T="int?" Value="Parameter" ValueChanged="ParameterChanged"
                          Label="@($"{parameter.Label} [{parameter.Unit}]")" Min="parameter.Min" Max="parameter.Max"
-                         Placeholder="@(parameter.DefaultValue?.ToString() ?? "Standard")"
+                         Placeholder="@(parameter.DefaultValue?.ToString() ?? L["Action.Default"])"
                          Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width: 9rem" />
     }
 </MudStack>
 
 @code {
     [Parameter]
-    public string Label { get; set; } = "Aktion";
+    public string? Label { get; set; }
 
     [Parameter]
     public ButtonAction? Action { get; set; }
@@ -44,6 +44,6 @@
         await ParameterChanged.InvokeAsync(defaultValue);
     }
 
-    private static string Display(ButtonAction? action) =>
-        action is { } a ? ActionDefinitions.Get(a).Label : "– keine –";
+    private string Display(ButtonAction? action) =>
+        action is { } a ? ActionDefinitions.Get(a).Label : L["Common.None"];
 }

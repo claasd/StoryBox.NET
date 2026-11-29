@@ -1,6 +1,7 @@
 using System.Device.Gpio;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using StoryBox.Core;
 using StoryBox.Core.Hardware;
 using StoryBox.Hardware.Gpio;
 using StoryBox.Hardware.Rfid;
@@ -86,7 +87,7 @@ internal sealed class HardwareManager(
                     logger.LogError("Hardware configuration: {Error}", error);
                 }
 
-                Publish([new HardwareComponentStatus("Konfiguration", false, string.Join(" ", validation.Errors))]);
+                Publish([new HardwareComponentStatus(CoreText.Get("Hw.Component.Configuration"), false, string.Join(" ", validation.Errors))]);
                 return;
             }
 
@@ -102,7 +103,7 @@ internal sealed class HardwareManager(
     {
         var status = new List<HardwareComponentStatus>();
 
-        status.Add(TryCreate("RFID", () =>
+        status.Add(TryCreate(CoreText.Get("Hw.Component.Rfid"), () =>
         {
             var reader = new Mfrc522RfidReader(configuration.RfidChipSelect, configuration.RfidResetPin);
             rfidReader.Replace(reader);
@@ -117,11 +118,11 @@ internal sealed class HardwareManager(
         catch (Exception ex)
         {
             logger.LogError(ex, "GPIO controller could not be opened");
-            status.Add(new HardwareComponentStatus("GPIO", false, ex.Message));
+            status.Add(new HardwareComponentStatus(CoreText.Get("Hw.Component.Gpio"), false, ex.Message));
             return status;
         }
 
-        status.Add(TryCreate("Drehgeber", () =>
+        status.Add(TryCreate(CoreText.Get("Hw.Component.Encoder"), () =>
         {
             _devices.Add(new GpioEncoderInput(configuration.EncoderPinA, configuration.EncoderPinB, _controller, Raise));
             return null;

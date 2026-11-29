@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using StoryBox.Core;
 using StoryBox.Core.Playback;
 
 namespace StoryBox.Playback.Simulation;
@@ -122,7 +123,7 @@ public sealed class SimulatedAudioPlayer(
     public void SetOutputDevice(string? deviceId) =>
         logger.LogDebug("Simulated output device {Device}", deviceId ?? "(default)");
 
-    public IReadOnlyList<AudioDevice> GetDevices() => [new AudioDevice("simulated", "Simuliertes Gerät")];
+    public IReadOnlyList<AudioDevice> GetDevices() => [new AudioDevice("simulated", CoreText.Get("Audio.SimulatedDevice"))];
 
     public void Dispose()
     {

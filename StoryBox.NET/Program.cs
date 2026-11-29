@@ -4,6 +4,7 @@ using StoryBox.Data;
 using StoryBox.Hardware;
 using StoryBox.NET.Api;
 using StoryBox.NET.Components;
+using StoryBox.NET.Localization;
 using StoryBox.Playback;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,12 +20,16 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.PositionClass = MudBlazor.Defaults.Classes.Position.TopCenter;
     config.SnackbarConfiguration.VisibleStateDuration = 3000;
 });
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
 builder.Services
     .AddStoryBoxCore(builder.Configuration)
     .AddStoryBoxData(builder.Configuration)
     .AddStoryBoxPlayback(builder.Configuration)
     .AddStoryBoxHardware(builder.Configuration);
+
+// After the core services: needs the loaded settings.
+builder.Services.AddHostedService<UiCultureService>();
 
 var app = builder.Build();
 
@@ -37,6 +42,7 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
+app.UseStoryBoxLocalization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();

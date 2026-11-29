@@ -10,4 +10,6 @@ public interface ISettingsReader
     bool Get(BoolSetting setting);
 
     string Get(StringSetting setting);
+
+    string Get(ChoiceSetting setting);
 }

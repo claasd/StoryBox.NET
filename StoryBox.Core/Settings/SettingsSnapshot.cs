@@ -15,6 +15,9 @@ public sealed class SettingsSnapshot(IReadOnlyDictionary<string, string> values)
 
     public string Get(StringSetting setting) => Raw(setting);
 
+    public string Get(ChoiceSetting setting) =>
+        setting.Options.Contains(Raw(setting), StringComparer.Ordinal) ? Raw(setting) : setting.Default;
+
     private string Raw(SettingDefinition setting) =>
         Values.TryGetValue(setting.Key, out var value) ? value : setting.DefaultValue;
 }

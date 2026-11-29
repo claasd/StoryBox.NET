@@ -6,21 +6,21 @@
     {
         <a href="@item.Href" class="@(IsActive(item) ? "bottom-nav-item active" : "bottom-nav-item")">
             <MudIcon Icon="@item.Icon" />
-            <span>@item.Label</span>
+            <span>@L[item.LabelKey]</span>
         </a>
     }
 </nav>
 
 @code {
-    private sealed record NavItem(string Href, string Label, string Icon);
+    private sealed record NavItem(string Href, string LabelKey, string Icon);
 
     private static readonly NavItem[] Items =
     [
-        new("", "Player", Icons.Material.Filled.PlayCircle),
-        new("cards", "Karten", Icons.Material.Filled.Nfc),
-        new("audiobooks", "Hörbücher", Icons.Material.Filled.LibraryMusic),
-        new("hardware", "Hardware", Icons.Material.Filled.Memory),
-        new("settings", "Einstellungen", Icons.Material.Filled.Settings),
+        new("", "Nav.Player", Icons.Material.Filled.PlayCircle),
+        new("cards", "Nav.Cards", Icons.Material.Filled.Nfc),
+        new("audiobooks", "Nav.Audiobooks", Icons.Material.Filled.LibraryMusic),
+        new("hardware", "Nav.Hardware", Icons.Material.Filled.Memory),
+        new("settings", "Nav.Settings", Icons.Material.Filled.Settings),
     ];
 
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;

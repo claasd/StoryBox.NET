@@ -17,7 +17,8 @@ position is saved. Place it again and the story continues where it stopped. Insp
 - **Buttons** – freely configurable GPIO buttons with a click and a long-press action
   (e.g. ±30 s, play/pause, next/previous track, restart audiobook).
 - **Rotary encoder** for the volume, with configurable minimum, maximum and step size.
-- **Mobile-friendly web UI** (Blazor Server + MudBlazor, dark mode, installable as PWA)
+- **Mobile-friendly web UI** (Blazor Server + MudBlazor, dark mode, installable as PWA),
+  available in **English and German** (*Settings* → *Language*, applies to all devices)
   - player with progress, controls and volume
   - assign cards to audiobooks (the last scanned card is shown live)
   - create, rename, reset and delete audiobooks, **upload MP3 files** with progress

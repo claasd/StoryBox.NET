@@ -1,8 +1,8 @@
 @using StoryBox.Core.Model
 
-<MudSelect T="int?" Value="Value" ValueChanged="ValueChanged" Label="Hörbuch" Variant="Variant.Outlined"
+<MudSelect T="int?" Value="Value" ValueChanged="ValueChanged" Label="@L["AudiobookSelect.Label"]" Variant="Variant.Outlined"
            Margin="Margin.Dense" Class="mt-2" ToStringFunc="Display">
-    <MudSelectItem T="int?" Value="null">– keins –</MudSelectItem>
+    <MudSelectItem T="int?" Value="null">@L["Common.None"]</MudSelectItem>
     @foreach (var audiobook in Audiobooks)
     {
         <MudSelectItem T="int?" Value="audiobook.Id">@audiobook.Name</MudSelectItem>
@@ -20,5 +20,5 @@
     public IReadOnlyList<Audiobook> Audiobooks { get; set; } = [];
 
     private string Display(int? id) =>
-        id is null ? "– keins –" : Audiobooks.FirstOrDefault(a => a.Id == id)?.Name ?? $"#{id}";
+        id is null ? L["Common.None"] : Audiobooks.FirstOrDefault(a => a.Id == id)?.Name ?? $"#{id}";
 }

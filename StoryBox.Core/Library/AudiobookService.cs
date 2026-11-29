@@ -73,7 +73,7 @@ public sealed class AudiobookService(
         name = name.Trim();
         if (name.Length == 0)
         {
-            throw new InvalidOperationException("Name fehlt.");
+            throw new InvalidOperationException(CoreText.Get("Audiobook.NameMissing"));
         }
 
         if (FolderNames.Validate(folderName) is { } error)
@@ -83,7 +83,7 @@ public sealed class AudiobookService(
 
         if (await audiobooks.GetByFolderNameAsync(folderName, cancellationToken) is not null)
         {
-            throw new InvalidOperationException($"Der Ordner '{folderName}' ist bereits einem Hörbuch zugeordnet.");
+            throw new InvalidOperationException(CoreText.Format("Audiobook.FolderInUse", folderName));
         }
 
         library.CreateFolder(folderName);
@@ -95,7 +95,7 @@ public sealed class AudiobookService(
         name = name.Trim();
         if (name.Length == 0)
         {
-            throw new InvalidOperationException("Name fehlt.");
+            throw new InvalidOperationException(CoreText.Get("Audiobook.NameMissing"));
         }
 
         await audiobooks.RenameAsync(id, name, cancellationToken);
@@ -112,7 +112,7 @@ public sealed class AudiobookService(
         CancellationToken cancellationToken)
     {
         var audiobook = await audiobooks.GetByIdAsync(id, cancellationToken)
-            ?? throw new TrackUploadException(TrackUploadError.AudiobookNotFound, "Hörbuch nicht gefunden.");
+            ?? throw new TrackUploadException(TrackUploadError.AudiobookNotFound, CoreText.Get("Audiobook.NotFound"));
 
         await library.SaveTrackAsync(audiobook.FolderName, fileName, content, length, overwrite, cancellationToken);
     }
@@ -141,7 +141,7 @@ public sealed class AudiobookService(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new InvalidOperationException(
-                $"Der Ordner '{audiobook.FolderName}' konnte nicht gelöscht werden: {ex.Message}", ex);
+                CoreText.Format("Audiobook.DeleteFailed", audiobook.FolderName, ex.Message), ex);
         }
 
         await audiobooks.DeleteAsync(id, cancellationToken);

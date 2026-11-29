@@ -4,6 +4,7 @@ namespace StoryBox.Core.Settings;
 
 public enum SettingCategory
 {
+    General,
     Audio,
     Playback,
     Hardware,
@@ -11,10 +12,16 @@ public enum SettingCategory
 
 /// <summary>
 /// Describes a key-value setting. New settings only need a new definition in
-/// <see cref="StoryBoxSettings"/>; no schema change is required.
+/// <see cref="StoryBoxSettings"/> and a label in the core resources (<c>Setting.{Key}</c>).
 /// </summary>
-public abstract record SettingDefinition(string Key, SettingCategory Category, string Label, string? Description)
+public abstract record SettingDefinition(string Key, SettingCategory Category)
 {
+    /// <summary>Localized label (resource <c>Setting.{Key}</c>).</summary>
+    public string Label => CoreText.Get($"Setting.{Key}");
+
+    /// <summary>Localized description (resource <c>Setting.{Key}.Description</c>), if any.</summary>
+    public string? Description => CoreText.Find($"Setting.{Key}.Description");
+
     /// <summary>Default value in storage format (invariant culture).</summary>
     public abstract string DefaultValue { get; }
 
@@ -25,13 +32,11 @@ public abstract record SettingDefinition(string Key, SettingCategory Category, s
 public sealed record IntSetting(
     string Key,
     SettingCategory Category,
-    string Label,
     int Default,
     int Min,
     int Max,
-    string? Unit = null,
-    string? Description = null)
-    : SettingDefinition(Key, Category, Label, Description)
+    string? Unit = null)
+    : SettingDefinition(Key, Category)
 {
     public override string DefaultValue => Default.ToString(CultureInfo.InvariantCulture);
 
@@ -42,13 +47,13 @@ public sealed record IntSetting(
         normalized = string.Empty;
         if (!int.TryParse(raw?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
         {
-            error = "Bitte eine ganze Zahl eingeben.";
+            error = CoreText.Get("Settings.Error.Integer");
             return false;
         }
 
         if (value < Min || value > Max)
         {
-            error = $"Wert muss zwischen {Min} und {Max} liegen.";
+            error = CoreText.Format("Settings.Error.Range", Min, Max);
             return false;
         }
 
@@ -58,13 +63,8 @@ public sealed record IntSetting(
     }
 }
 
-public sealed record BoolSetting(
-    string Key,
-    SettingCategory Category,
-    string Label,
-    bool Default,
-    string? Description = null)
-    : SettingDefinition(Key, Category, Label, Description)
+public sealed record BoolSetting(string Key, SettingCategory Category, bool Default)
+    : SettingDefinition(Key, Category)
 {
     public override string DefaultValue => Format(Default);
 
@@ -80,7 +80,7 @@ public sealed record BoolSetting(
         }
 
         normalized = string.Empty;
-        error = "Bitte 'true' oder 'false' angeben.";
+        error = CoreText.Get("Settings.Error.Boolean");
         return false;
     }
 
@@ -90,12 +90,10 @@ public sealed record BoolSetting(
 public sealed record StringSetting(
     string Key,
     SettingCategory Category,
-    string Label,
     string Default,
     int MaxLength = 256,
-    bool AllowEmpty = false,
-    string? Description = null)
-    : SettingDefinition(Key, Category, Label, Description)
+    bool AllowEmpty = false)
+    : SettingDefinition(Key, Category)
 {
     public override string DefaultValue => Default;
 
@@ -104,17 +102,39 @@ public sealed record StringSetting(
         normalized = raw?.Trim() ?? string.Empty;
         if (!AllowEmpty && normalized.Length == 0)
         {
-            error = "Wert darf nicht leer sein.";
+            error = CoreText.Get("Settings.Error.Empty");
             return false;
         }
 
         if (normalized.Length > MaxLength)
         {
-            error = $"Höchstens {MaxLength} Zeichen.";
+            error = CoreText.Format("Settings.Error.MaxLength", MaxLength);
             return false;
         }
 
         error = null;
         return true;
+    }
+}
+
+/// <summary>One value out of a fixed list; option labels come from <c>Setting.{Key}.{Option}</c>.</summary>
+public sealed record ChoiceSetting(string Key, SettingCategory Category, string Default, IReadOnlyList<string> Options)
+    : SettingDefinition(Key, Category)
+{
+    public override string DefaultValue => Default;
+
+    public string OptionLabel(string option) => CoreText.Get($"Setting.{Key}.{option}");
+
+    public override bool TryNormalize(string? raw, out string normalized, out string? error)
+    {
+        normalized = raw?.Trim() ?? string.Empty;
+        if (Options.Contains(normalized, StringComparer.Ordinal))
+        {
+            error = null;
+            return true;
+        }
+
+        error = CoreText.Get("Settings.Error.Choice");
+        return false;
     }
 }

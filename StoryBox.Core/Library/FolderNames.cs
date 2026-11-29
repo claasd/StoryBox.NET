@@ -13,31 +13,34 @@ public static class FolderNames
     private static readonly char[] InvalidChars = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
     /// <returns>An error message, or <c>null</c> if the name is valid.</returns>
-    public static string? Validate(string? folderName)
+    public static string? Validate(string? folderName) => ValidateName(folderName, "Name.Folder");
+
+    private static string? ValidateName(string? name, string subjectKey)
     {
-        if (string.IsNullOrWhiteSpace(folderName))
+        var subject = CoreText.Get(subjectKey);
+        if (string.IsNullOrWhiteSpace(name))
         {
-            return "Ordnername fehlt.";
+            return CoreText.Format("Name.Missing", subject);
         }
 
-        if (folderName.IndexOfAny(InvalidChars) >= 0 || folderName.Any(char.IsControl))
+        if (name.IndexOfAny(InvalidChars) >= 0 || name.Any(char.IsControl))
         {
-            return "Ordnername enthält ungültige Zeichen (< > : \" / \\ | ? *).";
+            return CoreText.Format("Name.InvalidChars", subject);
         }
 
-        if (folderName != folderName.Trim() || folderName.EndsWith('.'))
+        if (name != name.Trim() || name.EndsWith('.'))
         {
-            return "Ordnername darf nicht mit Leerzeichen oder Punkt beginnen/enden.";
+            return CoreText.Format("Name.Edges", subject);
         }
 
-        if (folderName.StartsWith('.'))
+        if (name.StartsWith('.'))
         {
-            return "Ordnername darf nicht mit einem Punkt beginnen.";
+            return CoreText.Format("Name.LeadingDot", subject);
         }
 
-        if (folderName.Length > MaxLength)
+        if (name.Length > MaxLength)
         {
-            return $"Ordnername darf höchstens {MaxLength} Zeichen lang sein.";
+            return CoreText.Format("Name.TooLong", subject, MaxLength);
         }
 
         return null;
@@ -47,15 +50,15 @@ public static class FolderNames
     /// <returns>An error message, or <c>null</c> if the name is valid.</returns>
     public static string? ValidateFileName(string? fileName, IEnumerable<string> allowedExtensions)
     {
-        if (Validate(fileName) is { } error)
+        if (ValidateName(fileName, "Name.File") is { } error)
         {
-            return error.Replace("Ordnername", "Dateiname", StringComparison.Ordinal);
+            return error;
         }
 
         var extension = Path.GetExtension(fileName);
         if (!allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
         {
-            return $"Nur {string.Join(", ", allowedExtensions)}-Dateien sind erlaubt.";
+            return CoreText.Format("Name.Extension", string.Join(", ", allowedExtensions));
         }
 
         return null;

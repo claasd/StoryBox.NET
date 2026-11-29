@@ -9,9 +9,9 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 
-<PageTitle>StoryBox – Karten</PageTitle>
+<PageTitle>@L.PageTitle("Cards.Title")</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-3">Karten</MudText>
+<MudText Typo="Typo.h5" Class="mb-3">@L["Cards.Title"]</MudText>
 
 @{
     var state = PlayerState.Current;
@@ -19,27 +19,27 @@
 }
 
 <MudPaper Class="pa-4 mb-3" Elevation="2">
-    <MudText Typo="Typo.subtitle2">Zuletzt gelesene Karte</MudText>
+    <MudText Typo="Typo.subtitle2">@L["Cards.LastScanned"]</MudText>
     @if (current is null)
     {
-        <MudText Typo="Typo.body2" Class="mud-text-secondary">Noch keine Karte gelesen. Lege eine Karte auf den Leser.</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@L["Cards.NoneScanned"]</MudText>
     }
     else
     {
         <MudText Typo="Typo.h6" Style="font-family: monospace">@current.Uid</MudText>
-        <MudText Typo="Typo.caption">@(state.CardPresent ? "liegt auf" : "entfernt")</MudText>
+        <MudText Typo="Typo.caption">@(state.CardPresent ? L["Cards.OnReader"] : L["Cards.Removed"])</MudText>
         @if (current.AudiobookId is null)
         {
-            <MudAlert Severity="Severity.Info" Dense="true" Class="my-2">Diese Karte ist noch keinem Hörbuch zugewiesen.</MudAlert>
+            <MudAlert Severity="Severity.Info" Dense="true" Class="my-2">@L["Player.NotAssigned"]</MudAlert>
         }
         <AudiobookSelect Value="current.AudiobookId" Audiobooks="_audiobooks" ValueChanged="id => Assign(current, id)" />
     }
 </MudPaper>
 
-<MudText Typo="Typo.h6" Class="mb-2">Alle Karten</MudText>
+<MudText Typo="Typo.h6" Class="mb-2">@L["Cards.All"]</MudText>
 @if (_cards.Count == 0)
 {
-    <MudText Typo="Typo.body2">Noch keine Karten bekannt.</MudText>
+    <MudText Typo="Typo.body2">@L["Cards.Empty"]</MudText>
 }
 @foreach (var card in _cards)
 {
@@ -47,9 +47,9 @@
         <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
             <div>
                 <MudText Typo="Typo.body1" Style="font-family: monospace">@card.Uid</MudText>
-                <MudText Typo="Typo.caption">zuletzt gesehen: @card.LastSeenAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</MudText>
+                <MudText Typo="Typo.caption">@L["Cards.LastSeen", card.LastSeenAt.ToLocalTime().ToString("g")]</MudText>
             </div>
-            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Karte löschen"
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="@L["Cards.Delete"]"
                            OnClick="() => Delete(card)" />
         </MudStack>
         <AudiobookSelect Value="card.AudiobookId" Audiobooks="_audiobooks" ValueChanged="id => Assign(card, id)" />
@@ -87,7 +87,7 @@
 
     private async Task Assign(Card card, int? audiobookId)
     {
-        if (await Snackbar.TryRunAsync(() => CardService.AssignAsync(card, audiobookId, CancellationToken.None), "Gespeichert"))
+        if (await Snackbar.TryRunAsync(() => CardService.AssignAsync(card, audiobookId, CancellationToken.None), L["Common.Saved"]))
         {
             await LoadCards();
         }
@@ -95,7 +95,7 @@
 
     private async Task Delete(Card card)
     {
-        if (!await Dialogs.ConfirmAsync("Karte löschen", $"Karte {card.Uid} löschen? Beim nächsten Auflegen erscheint sie wieder als neue Karte.", "Löschen"))
+        if (!await Dialogs.ConfirmAsync(L, L["Cards.Delete"], L["Cards.DeleteConfirm", card.Uid], L["Common.Delete"]))
         {
             return;
         }

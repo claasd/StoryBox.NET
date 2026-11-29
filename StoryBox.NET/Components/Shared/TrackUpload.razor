@@ -7,10 +7,10 @@
 <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mt-2">
     <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
                StartIcon="@Icons.Material.Filled.Upload" Disabled="_uploading" OnClick="OpenPicker">
-        MP3s hochladen
+        @L["Upload.Button"]
     </MudButton>
     <MudCheckBox T="bool" @bind-Value="_overwrite" Disabled="_uploading" Size="Size.Small" Dense="true"
-                 Label="Vorhandene überschreiben" />
+                 Label="@L["Upload.Overwrite"]" />
 </MudStack>
 
 @if (_items.Count > 0)
@@ -18,7 +18,7 @@
     <MudPaper Class="pa-2 mt-2" Outlined="true">
         @if (_uploading)
         {
-            <MudText Typo="Typo.caption">Gesamt: @FormatSize(UploadedBytes) von @FormatSize(TotalBytes)</MudText>
+            <MudText Typo="Typo.caption">@L["Upload.Total", FormatSize(UploadedBytes), FormatSize(TotalBytes)]</MudText>
             <MudProgressLinear Value="TotalPercent" Color="Color.Primary" Rounded="true" Class="mb-2" />
         }
         @foreach (var item in _items)
@@ -37,18 +37,18 @@
         <MudStack Row="true" Spacing="2" Class="mt-2">
             @if (_uploading)
             {
-                <MudButton Size="Size.Small" Color="Color.Error" OnClick="Cancel">Abbrechen</MudButton>
+                <MudButton Size="Size.Small" Color="Color.Error" OnClick="Cancel">@L["Common.Cancel"]</MudButton>
             }
             else if (_items.Any(i => i.Status == UploadStatus.Pending))
             {
                 <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="Start">
-                    @_items.Count Datei(en) hochladen
+                    @L["Upload.Start", _items.Count]
                 </MudButton>
-                <MudButton Size="Size.Small" OnClick="() => _items.Clear()">Verwerfen</MudButton>
+                <MudButton Size="Size.Small" OnClick="() => _items.Clear()">@L["Common.Discard"]</MudButton>
             }
             else
             {
-                <MudButton Size="Size.Small" OnClick="() => _items.Clear()">Schließen</MudButton>
+                <MudButton Size="Size.Small" OnClick="() => _items.Clear()">@L["Common.Close"]</MudButton>
             }
         </MudStack>
     </MudPaper>
@@ -169,8 +169,10 @@
         (item.Status, item.Message) = status switch
         {
             201 => (UploadStatus.Done, (string?)null),
-            409 => (UploadStatus.Skipped, "existiert bereits, übersprungen"),
-            _ => (UploadStatus.Failed, string.IsNullOrWhiteSpace(message) ? $"Fehler {status}" : message),
+            409 => (UploadStatus.Skipped, L["Upload.Skipped"]),
+            // Status 0: no HTTP response, message is a code from upload.js.
+            0 => (UploadStatus.Failed, message == "network" ? L["Upload.NetworkError"] : L["Upload.Aborted"]),
+            _ => (UploadStatus.Failed, string.IsNullOrWhiteSpace(message) ? L["Upload.Error", status] : message),
         };
 
         // Mark the next file as running right away (its first progress report may take a moment).

@@ -3,33 +3,40 @@ using StoryBox.Core.Settings;
 
 namespace StoryBox.Core.Input;
 
+/// <param name="Key">Resource key suffix of the label (<c>ActionParam.{Key}</c>).</param>
 /// <param name="DefaultValue">Default value; <c>null</c> = taken from a setting at runtime.</param>
-public sealed record ActionParameter(string Label, string Unit, int? DefaultValue, int Min, int Max);
+public sealed record ActionParameter(string Key, string Unit, int? DefaultValue, int Min, int Max)
+{
+    public string Label => CoreText.Get($"ActionParam.{Key}");
+}
 
-/// <summary>Describes a button action for the UI (label, optional parameter).</summary>
-public sealed record ActionDefinition(ButtonAction Action, string Label, ActionParameter? Parameter);
+/// <summary>Describes a button action for the UI (localized label, optional parameter).</summary>
+public sealed record ActionDefinition(ButtonAction Action, ActionParameter? Parameter)
+{
+    public string Label => CoreText.Get($"Action.{Action}");
+}
 
 /// <summary>
 /// Registry of all button actions. Adding an action = enum member + entry here + case in
-/// <see cref="CreateCommand"/>; the UI renders it automatically.
+/// <see cref="CreateCommand"/> + label in the core resources (<c>Action.{Name}</c>); the UI renders it automatically.
 /// </summary>
 public static class ActionDefinitions
 {
     private static readonly ActionParameter VolumeStepParameter =
-        new("Schritt", "%", DefaultValue: null, Min: 1, Max: 50);
+        new("Step", "%", DefaultValue: null, Min: 1, Max: 50);
 
     public static IReadOnlyList<ActionDefinition> All { get; } =
     [
-        new(ButtonAction.PlayPause, "Play/Pause", null),
-        new(ButtonAction.Play, "Play", null),
-        new(ButtonAction.Pause, "Pause", null),
-        new(ButtonAction.Seek, "Springen", new ActionParameter("Sekunden (+ vor / − zurück)", "s", 30, -3600, 3600)),
-        new(ButtonAction.NextTrack, "Nächster Titel", null),
-        new(ButtonAction.PrevTrack, "Vorheriger Titel", null),
-        new(ButtonAction.RestartTrack, "Titel neu starten", null),
-        new(ButtonAction.RestartBook, "Hörbuch neu starten", null),
-        new(ButtonAction.VolumeUp, "Lauter", VolumeStepParameter),
-        new(ButtonAction.VolumeDown, "Leiser", VolumeStepParameter),
+        new(ButtonAction.PlayPause, null),
+        new(ButtonAction.Play, null),
+        new(ButtonAction.Pause, null),
+        new(ButtonAction.Seek, new ActionParameter("Seconds", "s", 30, -3600, 3600)),
+        new(ButtonAction.NextTrack, null),
+        new(ButtonAction.PrevTrack, null),
+        new(ButtonAction.RestartTrack, null),
+        new(ButtonAction.RestartBook, null),
+        new(ButtonAction.VolumeUp, VolumeStepParameter),
+        new(ButtonAction.VolumeDown, VolumeStepParameter),
     ];
 
     private static readonly Dictionary<ButtonAction, ActionDefinition> ByAction = All.ToDictionary(a => a.Action);

@@ -13,13 +13,13 @@
 @inject IAudioDeviceProvider AudioDevices
 @inject StoryBox.Core.Settings.ISettingsService SettingsService
 
-<PageTitle>StoryBox – Hardware</PageTitle>
+<PageTitle>@L.PageTitle("Hw.Title")</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-3">Hardware</MudText>
+<MudText Typo="Typo.h5" Class="mb-3">@L["Hw.Title"]</MudText>
 
 @* --- Status --- *@
 <MudPaper Class="pa-3 mb-3" Elevation="1">
-    <MudText Typo="Typo.subtitle2" Class="mb-1">Status</MudText>
+    <MudText Typo="Typo.subtitle2" Class="mb-1">@L["Hw.Status"]</MudText>
     @foreach (var component in HardwareStatus.Current)
     {
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
@@ -32,13 +32,13 @@
 
 @* --- Live test --- *@
 <MudPaper Class="pa-3 mb-3" Elevation="1">
-    <MudText Typo="Typo.subtitle2">Live-Test</MudText>
+    <MudText Typo="Typo.subtitle2">@L["Hw.LiveTest"]</MudText>
     <MudText Typo="Typo.body2">
-        Karte: <b>@(PlayerState.Current.CardPresent ? PlayerState.Current.CardUid : "keine")</b>
+        @L["Hw.Card"] <b>@(PlayerState.Current.CardPresent ? PlayerState.Current.CardUid : L["Hw.NoCard"])</b>
     </MudText>
     @if (_events.Count == 0)
     {
-        <MudText Typo="Typo.caption" Class="mud-text-secondary">Drücke eine Taste oder drehe den Drehgeber.</MudText>
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["Hw.LiveHint"]</MudText>
     }
     @foreach (var entry in _events)
     {
@@ -49,13 +49,13 @@
 @* --- Audio output --- *@
 <MudPaper Class="pa-3 mb-3" Elevation="1">
     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
-        <MudText Typo="Typo.subtitle2">Audioausgabe</MudText>
-        <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" aria-label="Geräte neu laden"
+        <MudText Typo="Typo.subtitle2">@L["Hw.AudioOutput"]</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" aria-label="@L["Hw.ReloadDevices"]"
                        OnClick="LoadAudioDevices" />
     </MudStack>
-    <MudSelect T="string" @bind-Value="_audioDevice" Label="Ausgabegerät" Variant="Variant.Outlined"
+    <MudSelect T="string" @bind-Value="_audioDevice" Label="@L["Hw.OutputDevice"]" Variant="Variant.Outlined"
                Margin="Margin.Dense" ToStringFunc="AudioDeviceLabel">
-        <MudSelectItem T="string" Value="string.Empty">Standard</MudSelectItem>
+        <MudSelectItem T="string" Value="string.Empty">@L["Hw.DefaultDevice"]</MudSelectItem>
         @foreach (var device in _audioDevices)
         {
             <MudSelectItem T="string" Value="device.Id">@device.Description</MudSelectItem>
@@ -66,38 +66,38 @@
         }
     </MudSelect>
     <MudText Typo="Typo.caption" Style="display: block">
-        Wird sofort übernommen, spätestens beim nächsten Abspielen. „Standard“ wirkt erst nach einem Neustart.
+        @L["Hw.DeviceHint"]
     </MudText>
     <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2" Disabled="_audioDevice == _savedAudioDevice"
-               OnClick="SaveAudioDevice">Übernehmen</MudButton>
+               OnClick="SaveAudioDevice">@L["Common.Apply"]</MudButton>
 </MudPaper>
 
 @if (_buttons is not null)
 {
     @* --- Buttons --- *@
     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
-        <MudText Typo="Typo.h6">Tasten</MudText>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddButton">Taste</MudButton>
+        <MudText Typo="Typo.h6">@L["Hw.Buttons"]</MudText>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddButton">@L["Hw.AddButton"]</MudButton>
     </MudStack>
 
     @foreach (var button in _buttons)
     {
         <MudPaper Class="pa-3 mb-2" Elevation="1">
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                <MudTextField @bind-Value="button.Name" Label="Name" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                <MudSwitch @bind-Value="button.Enabled" Color="Color.Primary" aria-label="Aktiv" />
-                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Taste entfernen"
+                <MudTextField @bind-Value="button.Name" Label="@L["Common.Name"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudSwitch @bind-Value="button.Enabled" Color="Color.Primary" aria-label="@L["Hw.Enabled"]" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="@L["Hw.RemoveButton"]"
                                OnClick="() => _buttons.Remove(button)" />
             </MudStack>
             <PinSelect @bind-Value="button.Pin" UsedPins="UsedPinsExcept(button)" Class="mt-2" />
-            <MudText Typo="Typo.caption" Class="mt-2" Style="display: block">Klick</MudText>
+            <MudText Typo="Typo.caption" Class="mt-2" Style="display: block">@L["Hw.Click"]</MudText>
             <ActionEditor @bind-Action="button.ClickAction" @bind-Parameter="button.ClickParam" />
-            <MudText Typo="Typo.caption" Class="mt-2" Style="display: block">Lang drücken</MudText>
+            <MudText Typo="Typo.caption" Class="mt-2" Style="display: block">@L["Hw.LongPress"]</MudText>
             <ActionEditor Action="button.LongPressAction" ActionChanged="a => SetLongPressAction(button, a)"
                           @bind-Parameter="button.LongPressParam" />
             @if (button.LongPressAction is not null)
             {
-                <MudNumericField @bind-Value="button.LongPressMs" Label="Haltedauer [ms]" Variant="Variant.Outlined"
+                <MudNumericField @bind-Value="button.LongPressMs" Label="@L["Hw.HoldTime"]" Variant="Variant.Outlined"
                                  Margin="Margin.Dense" Class="mt-2" Step="500"
                                  Min="HardwareConfigurationValidator.MinLongPressMs"
                                  Max="HardwareConfigurationValidator.MaxLongPressMs" />
@@ -106,17 +106,17 @@
     }
 
     @* --- Encoder & RFID --- *@
-    <MudText Typo="Typo.h6" Class="mt-3 mb-2">Drehgeber (Lautstärke)</MudText>
+    <MudText Typo="Typo.h6" Class="mt-3 mb-2">@L["Hw.Encoder"]</MudText>
     <MudPaper Class="pa-3 mb-2" Elevation="1">
         <PinSelect Label="Pin A (CLK)" @bind-Value="_encoderPinA" UsedPins="UsedPinsExcept(EncoderA)" />
         <PinSelect Label="Pin B (DT)" @bind-Value="_encoderPinB" UsedPins="UsedPinsExcept(EncoderB)" Class="mt-2" />
-        <MudText Typo="Typo.caption">Falsche Drehrichtung? Pin A und B tauschen.</MudText>
+        <MudText Typo="Typo.caption">@L["Hw.EncoderHint"]</MudText>
     </MudPaper>
 
-    <MudText Typo="Typo.h6" Class="mt-3 mb-2">RFID-Leser (MFRC522, SPI0)</MudText>
+    <MudText Typo="Typo.h6" Class="mt-3 mb-2">@L["Hw.Rfid"]</MudText>
     <MudPaper Class="pa-3 mb-3" Elevation="1">
-        <PinSelect Label="Reset-Pin (RST)" @bind-Value="_rfidResetPin" UsedPins="UsedPinsExcept(RfidReset)" />
-        <MudSelect T="int" @bind-Value="_rfidChipSelect" Label="Chip-Select (SDA)" Variant="Variant.Outlined"
+        <PinSelect Label="@L["Hw.ResetPin"]" @bind-Value="_rfidResetPin" UsedPins="UsedPinsExcept(RfidReset)" />
+        <MudSelect T="int" @bind-Value="_rfidChipSelect" Label="@L["Hw.ChipSelect"]" Variant="Variant.Outlined"
                    Margin="Margin.Dense" Class="mt-2">
             <MudSelectItem T="int" Value="0">CE0 – GPIO8 (Pin 24)</MudSelectItem>
             <MudSelectItem T="int" Value="1">CE1 – GPIO7 (Pin 26)</MudSelectItem>
@@ -137,9 +137,9 @@
 
     <MudStack Row="true" Spacing="2" Class="mb-4">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_saving" OnClick="Save">
-            Speichern
+            @L["Common.Save"]
         </MudButton>
-        <MudButton Variant="Variant.Outlined" FullWidth="true" Disabled="_saving" OnClick="Load">Verwerfen</MudButton>
+        <MudButton Variant="Variant.Outlined" FullWidth="true" Disabled="_saving" OnClick="Load">@L["Common.Discard"]</MudButton>
     </MudStack>
 
     @if (HardwareOptions.Value.UseFakes)
@@ -193,7 +193,7 @@
         catch (Exception ex)
         {
             _audioDevices = [];
-            Snackbar.Add($"Audiogeräte konnten nicht gelesen werden: {ex.Message}", Severity.Warning);
+            Snackbar.Add(L["Hw.DevicesFailed", ex.Message], Severity.Warning);
         }
 
         _savedAudioDevice = SettingsService.Get(StoryBox.Core.Settings.StoryBoxSettings.AudioOutputDevice);
@@ -212,7 +212,7 @@
         if (result.Success)
         {
             _savedAudioDevice = _audioDevice;
-            Snackbar.Add("Ausgabegerät übernommen", Severity.Success);
+            Snackbar.Add(L["Hw.DeviceApplied"], Severity.Success);
         }
         else
         {
@@ -222,8 +222,8 @@
 
     private string AudioDeviceLabel(string? id) =>
         string.IsNullOrEmpty(id)
-            ? "Standard"
-            : _audioDevices.FirstOrDefault(d => d.Id == id)?.Description ?? $"{id} (nicht gefunden)";
+            ? L["Hw.DefaultDevice"]
+            : _audioDevices.FirstOrDefault(d => d.Id == id)?.Description ?? L["Hw.DeviceNotFound", id];
 
     private async Task Load()
     {
@@ -247,7 +247,7 @@
             _validation = await ConfigurationService.SaveAsync(configuration, CancellationToken.None);
             if (_validation.IsValid)
             {
-                Snackbar.Add("Gespeichert", Severity.Success);
+                Snackbar.Add(L["Common.Saved"], Severity.Success);
                 var warnings = _validation;
                 await Load();
                 _validation = warnings.Warnings.Count > 0 ? warnings : null;
@@ -264,7 +264,7 @@
         var used = UsedPinsExcept(null);
         _buttons!.Add(new ButtonEditModel
         {
-            Name = $"Taste {_buttons.Count + 1}",
+            Name = L["Hw.NewButtonName", _buttons.Count + 1],
             Pin = GpioPins.Assignable.FirstOrDefault(p => !used.Contains(p)),
             ClickAction = ButtonAction.PlayPause,
         });
@@ -288,17 +288,17 @@
 
     private void AddEvent(InputEvent inputEvent)
     {
-        string ButtonName(int id) => _savedButtons.FirstOrDefault(b => b.Id == id)?.Name ?? $"Taste {id}";
+        string ButtonName(int id) => _savedButtons.FirstOrDefault(b => b.Id == id)?.Name ?? L["Hw.NewButtonName", id];
 
-        var text = inputEvent switch
+        string text = inputEvent switch
         {
-            ButtonClicked c => $"{ButtonName(c.ButtonId)}: Klick",
-            ButtonLongPressed l => $"{ButtonName(l.ButtonId)}: lang gedrückt",
-            EncoderRotated r => $"Drehgeber: {(r.Steps > 0 ? "rechts" : "links")} ({r.Steps:+0;-0})",
+            ButtonClicked c => L["Hw.EventClick", ButtonName(c.ButtonId)],
+            ButtonLongPressed l => L["Hw.EventLongPress", ButtonName(l.ButtonId)],
+            EncoderRotated r => L["Hw.EventEncoder", r.Steps > 0 ? L["Hw.Right"] : L["Hw.Left"], r.Steps.ToString("+0;-0")],
             _ => inputEvent.ToString(),
         };
 
-        _events.Insert(0, $"{DateTime.Now:HH:mm:ss}  {text}");
+        _events.Insert(0, $"{DateTime.Now:T}  {text}");
         if (_events.Count > MaxEvents)
         {
             _events.RemoveAt(_events.Count - 1);

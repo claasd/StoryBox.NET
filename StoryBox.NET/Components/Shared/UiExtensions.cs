@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using MudBlazor;
 using StoryBox.Core.Playback;
 
@@ -6,9 +7,14 @@ namespace StoryBox.NET.Components.Shared;
 public static class UiExtensions
 {
     /// <summary>Shows a yes/cancel dialog.</summary>
-    public static async Task<bool> ConfirmAsync(this IDialogService dialogs, string title, string message, string yesText)
+    public static async Task<bool> ConfirmAsync(
+        this IDialogService dialogs,
+        IStringLocalizer localizer,
+        string title,
+        string message,
+        string yesText)
     {
-        var result = await dialogs.ShowMessageBoxAsync(title, message, yesText: yesText, cancelText: "Abbrechen");
+        var result = await dialogs.ShowMessageBoxAsync(title, message, yesText: yesText, cancelText: localizer["Common.Cancel"]);
         return result == true;
     }
 
@@ -35,14 +41,10 @@ public static class UiExtensions
     public static string Format(this TimeSpan value) =>
         value.TotalHours >= 1 ? value.ToString(@"h\:mm\:ss") : value.ToString(@"m\:ss");
 
-    public static string ToDisplayText(this PlaybackStatus status) => status switch
-    {
-        PlaybackStatus.Idle => "Keine Karte",
-        PlaybackStatus.Playing => "Spielt",
-        PlaybackStatus.Paused => "Pausiert",
-        PlaybackStatus.Finished => "Zu Ende gehört",
-        PlaybackStatus.CardNotAssigned => "Karte nicht zugewiesen",
-        PlaybackStatus.NoTracks => "Ordner leer",
-        _ => status.ToString(),
-    };
+    public static string ToDisplayText(this PlaybackStatus status, IStringLocalizer localizer) =>
+        localizer[$"Status.{status}"];
+
+    /// <summary>"StoryBox – {page}"</summary>
+    public static string PageTitle(this IStringLocalizer localizer, string pageKey) =>
+        localizer["Common.PageTitle", localizer[pageKey]];
 }

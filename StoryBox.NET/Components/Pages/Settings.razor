@@ -3,14 +3,15 @@
 @using StoryBox.Core.Settings
 @inject ISettingsService SettingsService
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
-<PageTitle>StoryBox – Einstellungen</PageTitle>
+<PageTitle>@L.PageTitle("Settings.Title")</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-3">Einstellungen</MudText>
+<MudText Typo="Typo.h5" Class="mb-3">@L["Settings.Title"]</MudText>
 
 @foreach (var group in Definitions.GroupBy(d => d.Category))
 {
-    <MudText Typo="Typo.h6" Class="mt-2 mb-2">@CategoryName(group.Key)</MudText>
+    <MudText Typo="Typo.h6" Class="mt-2 mb-2">@L[$"Settings.Category.{group.Key}"]</MudText>
     <MudPaper Class="pa-3 mb-2" Elevation="1">
         <MudStack Spacing="2">
             @foreach (var definition in group)
@@ -23,6 +24,17 @@
                                          Label="@Label(intSetting.Label, intSetting.Unit)" Min="intSetting.Min" Max="intSetting.Max"
                                          HelperText="@definition.Description" Error="error is not null" ErrorText="@error"
                                          Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        break;
+                    case ChoiceSetting choice:
+                        <MudSelect T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v"
+                                   Label="@definition.Label" ToStringFunc="choice.OptionLabel"
+                                   Error="error is not null" ErrorText="@error"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var option in choice.Options)
+                            {
+                                <MudSelectItem T="string" Value="option">@choice.OptionLabel(option)</MudSelectItem>
+                            }
+                        </MudSelect>
                         break;
                     case BoolSetting:
                         <MudSwitch T="bool" Value="bool.Parse(_values[definition.Key])"
@@ -47,8 +59,8 @@
 }
 
 <MudStack Row="true" Spacing="2" Class="mt-2">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_saving" OnClick="Save">Speichern</MudButton>
-    <MudButton Variant="Variant.Outlined" FullWidth="true" Disabled="_saving" OnClick="Load">Verwerfen</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_saving" OnClick="Save">@L["Common.Save"]</MudButton>
+    <MudButton Variant="Variant.Outlined" FullWidth="true" Disabled="_saving" OnClick="Load">@L["Common.Discard"]</MudButton>
 </MudStack>
 
 @code {
@@ -88,10 +100,19 @@
             var result = await SettingsService.UpdateAsync(changes, CancellationToken.None);
             _fieldErrors = result.FieldErrors;
             _generalErrors = result.GeneralErrors;
-            if (result.Success)
+            if (!result.Success)
             {
-                Snackbar.Add(changes.Count == 0 ? "Keine Änderungen" : "Gespeichert", Severity.Success);
+                return;
             }
+
+            if (changes.ContainsKey(StoryBoxSettings.Language))
+            {
+                // The language is applied per connection: reload the page.
+                Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+                return;
+            }
+
+            Snackbar.Add(changes.Count == 0 ? L["Common.NoChanges"] : L["Common.Saved"], Severity.Success);
         }
         finally
         {
@@ -106,11 +127,4 @@
         _values[setting.Key] = value.ToString(CultureInfo.InvariantCulture);
 
     private static string Label(string label, string? unit) => unit is null ? label : $"{label} [{unit}]";
-
-    private static string CategoryName(SettingCategory category) => category switch
-    {
-        SettingCategory.Audio => "Lautstärke",
-        SettingCategory.Playback => "Wiedergabe",
-        _ => category.ToString(),
-    };
 }

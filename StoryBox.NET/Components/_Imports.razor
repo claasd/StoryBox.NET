@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Components.Web
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
 @using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.Extensions.Localization
 @using Microsoft.JSInterop
 @using MudBlazor
 @using StoryBox.NET
@@ -12,3 +13,4 @@
 @using StoryBox.NET.Components.Shared
 @using StoryBox.Core.Commands
 @using StoryBox.Core.Playback
+@inject IStringLocalizer<SharedResource> L
