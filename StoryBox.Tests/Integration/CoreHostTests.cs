@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using StoryBox.Core;
+using StoryBox.Core.Input;
 using StoryBox.Core.Model;
 using StoryBox.Core.Persistence;
 using StoryBox.Core.Playback;
@@ -16,6 +17,8 @@ namespace StoryBox.Tests.Integration;
 /// </summary>
 public sealed class CoreHostTests : IAsyncLifetime
 {
+    private const int PlayPauseButtonId = 1;
+
     private readonly FakeAudioPlayer _player = new();
     private readonly InMemoryPlaybackStateRepository _states = new();
     private IHost _host = null!;
@@ -42,7 +45,8 @@ public sealed class CoreHostTests : IAsyncLifetime
             .AddSingleton<IAudiobookRepository>(audiobooks)
             .AddSingleton<IPlaybackStateRepository>(_states)
             .AddSingleton<ISettingsStore>(new InMemorySettingsStore())
-            .AddSingleton<IButtonRepository>(new StaticButtonRepository())
+            .AddSingleton<IButtonRepository>(new InMemoryButtonRepository(
+                new ButtonConfig(PlayPauseButtonId, "Play", 5, true, ButtonAction.PlayPause, null, null, null, null)))
             .AddSingleton<StoryBox.Core.Library.IAudiobookLibrary>(library);
 
         _host = builder.Build();
@@ -78,7 +82,7 @@ public sealed class CoreHostTests : IAsyncLifetime
         reader.PlaceCard("CARD");
         await WaitUntil(() => state.Current.Status == PlaybackStatus.Playing);
 
-        input.Click(StaticButtonRepository.PlayPauseButtonId);
+        input.Click(PlayPauseButtonId);
         await WaitUntil(() => state.Current.Status == PlaybackStatus.Paused);
 
         input.Rotate(2);
@@ -99,17 +103,5 @@ public sealed class CoreHostTests : IAsyncLifetime
             Assert.True(DateTime.UtcNow < timeout, "Condition not reached within 5 s.");
             await Task.Delay(20);
         }
-    }
-
-    private sealed class StaticButtonRepository : IButtonRepository
-    {
-        public const int PlayPauseButtonId = 1;
-
-        public Task<IReadOnlyList<ButtonConfig>> GetAllAsync(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<ButtonConfig>>(
-            [
-                new ButtonConfig(PlayPauseButtonId, "Play", 5, true,
-                    StoryBox.Core.Input.ButtonAction.PlayPause, null, null, null, null),
-            ]);
     }
 }

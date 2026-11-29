@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using StoryBox.Core.Commands;
 using StoryBox.Core.Hardware;
 using StoryBox.Core.Input;
@@ -19,7 +20,10 @@ public static class CoreServiceCollectionExtensions
     public static IServiceCollection AddStoryBoxCore(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
-        services.Configure<LibraryOptions>(configuration.GetSection(LibraryOptions.SectionName));
+        services.AddOptions<LibraryOptions>()
+            .Bind(configuration.GetSection(LibraryOptions.SectionName))
+            .PostConfigure<IHostEnvironment>((options, environment) =>
+                options.Path = Path.GetFullPath(options.Path, environment.ContentRootPath));
         services.AddSingleton<IAudiobookLibrary, FileSystemAudiobookLibrary>();
 
         services.AddSingleton<ICommandQueue, CommandQueue>();

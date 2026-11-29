@@ -9,6 +9,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
@@ -20,7 +21,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StoryBox.Core\StoryBox.Core.csproj" />
+    <ProjectReference Include="..\StoryBox.Data\StoryBox.Data.csproj" />
     <ProjectReference Include="..\StoryBox.Hardware\StoryBox.Hardware.csproj" />
+    <ProjectReference Include="..\StoryBox.Playback\StoryBox.Playback.csproj" />
   </ItemGroup>
 
 </Project>

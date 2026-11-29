@@ -3,8 +3,22 @@
 @using StoryBox.Hardware.Fakes
 @inject FakeRfidReader RfidReader
 @inject FakeInputSource InputSource
+@inject StoryBox.Core.Playback.IPlayerStateProvider PlayerState
 
 <MudAlert Severity="Severity.Warning" Class="mb-3">Simulierte Hardware aktiv</MudAlert>
+
+<MudPaper Class="pa-3 mb-3">
+    <MudText Typo="Typo.h6">Player-Zustand</MudText>
+    @{ var state = PlayerState.Current; }
+    <MudText Typo="Typo.body2">Status: <b>@state.Status</b></MudText>
+    <MudText Typo="Typo.body2">Karte: @(state.CardUid ?? "–") @(state.CardPresent ? "(aufgelegt)" : "")</MudText>
+    <MudText Typo="Typo.body2">Hörbuch: @(state.AudiobookName ?? "–")</MudText>
+    <MudText Typo="Typo.body2">
+        Titel: @(state.TrackName ?? "–") (@(state.TrackCount == 0 ? 0 : state.TrackIndex + 1)/@state.TrackCount)
+        – @PlayerState.Position.ToString(@"mm\:ss") / @state.TrackDuration.ToString(@"mm\:ss")
+    </MudText>
+    <MudText Typo="Typo.body2">Lautstärke: @state.Volume %</MudText>
+</MudPaper>
 
 <MudPaper Class="pa-3 mb-3">
     <MudText Typo="Typo.h6">RFID</MudText>
@@ -58,7 +72,18 @@
     private string? _cardUid = "04A1B2C3";
     private int _buttonId = 1;
 
-    protected override void OnInitialized() => InputSource.InputReceived += OnInputReceived;
+    private Timer? _refreshTimer;
+
+    protected override void OnInitialized()
+    {
+        InputSource.InputReceived += OnInputReceived;
+        PlayerState.StateChanged += OnPlayerStateChanged;
+        // Position changes continuously; refresh once per second.
+        _refreshTimer = new Timer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+    }
+
+    private void OnPlayerStateChanged(object? sender, StoryBox.Core.Playback.PlayerState state) =>
+        InvokeAsync(StateHasChanged);
 
     private void PlaceCard()
     {
@@ -88,5 +113,10 @@
         }
     }
 
-    public void Dispose() => InputSource.InputReceived -= OnInputReceived;
+    public void Dispose()
+    {
+        InputSource.InputReceived -= OnInputReceived;
+        PlayerState.StateChanged -= OnPlayerStateChanged;
+        _refreshTimer?.Dispose();
+    }
 }

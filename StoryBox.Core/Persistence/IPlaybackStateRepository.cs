@@ -8,4 +8,7 @@ public interface IPlaybackStateRepository
 
     /// <summary>Inserts or replaces the state of the audiobook.</summary>
     Task SaveAsync(PlaybackState state, CancellationToken cancellationToken);
+
+    /// <summary>Removes the saved state; the audiobook starts from the beginning next time.</summary>
+    Task ResetAsync(int audiobookId, CancellationToken cancellationToken);
 }
