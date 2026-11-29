@@ -31,7 +31,8 @@ public sealed record PlayerState(
     int TrackCount,
     string? TrackName,
     TimeSpan TrackDuration,
-    int Volume)
+    int Volume,
+    string? TrackDisplayName = null)
 {
     public static PlayerState Initial { get; } =
         new(PlaybackStatus.Idle, null, false, null, null, 0, 0, null, TimeSpan.Zero, 0);

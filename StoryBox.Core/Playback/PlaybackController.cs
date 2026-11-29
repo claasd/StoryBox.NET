@@ -26,6 +26,7 @@ public sealed class PlaybackController(
     private bool _cardPresent;
     private Audiobook? _audiobook;
     private IReadOnlyList<string> _tracks = [];
+    private IReadOnlyList<string> _trackDisplayNames = [];
     private int _trackIndex;
     private TimeSpan _trackDuration;
     private long _trackGeneration;
@@ -116,6 +117,7 @@ public sealed class PlaybackController(
 
         _audiobook = audiobook;
         _tracks = library.GetTracks(audiobook.FolderName);
+        _trackDisplayNames = TrackNames.ToDisplayNames(_tracks);
         if (_tracks.Count == 0)
         {
             logger.LogWarning("Audiobook {Name} ({Folder}) has no tracks", audiobook.Name, audiobook.FolderName);
@@ -151,6 +153,7 @@ public sealed class PlaybackController(
         if (index >= 0)
         {
             _tracks = tracks;
+            _trackDisplayNames = TrackNames.ToDisplayNames(tracks);
             _trackIndex = index;
         }
     }
@@ -197,6 +200,7 @@ public sealed class PlaybackController(
         player.Stop();
         _audiobook = null;
         _tracks = [];
+        _trackDisplayNames = [];
         _trackIndex = 0;
         _trackDuration = TimeSpan.Zero;
         _status = PlaybackStatus.Idle;
@@ -213,6 +217,7 @@ public sealed class PlaybackController(
         player.Stop();
         _audiobook = null;
         _tracks = [];
+        _trackDisplayNames = [];
         _trackIndex = 0;
         _trackDuration = TimeSpan.Zero;
         _status = PlaybackStatus.Idle;
@@ -472,7 +477,8 @@ public sealed class PlaybackController(
             _tracks.Count,
             hasTracks ? _tracks[_trackIndex] : null,
             _trackDuration,
-            player.Volume);
+            player.Volume,
+            hasTracks && _trackIndex < _trackDisplayNames.Count ? _trackDisplayNames[_trackIndex] : null);
 
         StateChanged?.Invoke(this, _state);
     }

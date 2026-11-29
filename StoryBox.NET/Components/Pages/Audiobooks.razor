@@ -54,14 +54,23 @@
                 }
                 else
                 {
-                    <MudList T="string" Dense="true" Class="my-1">
+                    <div class="track-list my-1">
                         @for (var i = 0; i < overview.Tracks.Count; i++)
                         {
                             var number = i + 1;
-                            <MudListItem T="string" Text="@($"{number}. {overview.Tracks[i]}")"
-                                         Icon="@(number == overview.CurrentTrackNumber ? Icons.Material.Filled.PlayArrow : null)" />
+                            var current = number == overview.CurrentTrackNumber;
+                            <div class="@(current ? "track-row current" : "track-row")" title="@overview.Tracks[i]">
+                                <span class="track-icon">
+                                    @if (current)
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Filled.PlayArrow" Size="Size.Small" Color="Color.Primary" />
+                                    }
+                                </span>
+                                <span class="track-number">@number.</span>
+                                <span class="track-name">@overview.TrackDisplayNames[i]</span>
+                            </div>
                         }
-                    </MudList>
+                    </div>
                 }
                 <TrackUpload AudiobookId="book.Id" OnCompleted="Load" />
                 <MudDivider Class="my-2" />

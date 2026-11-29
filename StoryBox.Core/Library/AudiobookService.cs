@@ -7,6 +7,9 @@ namespace StoryBox.Core.Library;
 /// <param name="State">Saved progress; <c>null</c> = not started yet.</param>
 public sealed record AudiobookOverview(Audiobook Audiobook, IReadOnlyList<string> Tracks, PlaybackState? State)
 {
+    /// <summary>Short names for display, same order as <see cref="Tracks"/>.</summary>
+    public IReadOnlyList<string> TrackDisplayNames { get; } = TrackNames.ToDisplayNames(Tracks);
+
     /// <summary>1-based number of the current track, or <c>null</c> if not started or completed.</summary>
     public int? CurrentTrackNumber
     {

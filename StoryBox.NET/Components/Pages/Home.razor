@@ -33,7 +33,10 @@
     @if (state.TrackName is not null && state.Status != PlaybackStatus.NoTracks)
     {
         <MudText Typo="Typo.body2" Class="mud-text-secondary">
-            Titel @(state.TrackIndex + 1) von @state.TrackCount · @state.TrackName
+            Titel @(state.TrackIndex + 1) von @state.TrackCount
+        </MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary ellipsis" title="@state.TrackName">
+            @(state.TrackDisplayName ?? state.TrackName)
         </MudText>
     }
 
