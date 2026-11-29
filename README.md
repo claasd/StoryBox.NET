@@ -1,0 +1,180 @@
+# StoryBox.NET
+
+An RFID-controlled audiobook player for the Raspberry Pi, written entirely in .NET.
+
+Place a card on the box and its audiobook starts playing. Remove the card and playback pauses, the
+position is saved. Place it again and the story continues where it stopped. Inspired by the
+[Phoniebox](https://phoniebox.de) project, but implemented as a single .NET application.
+
+> **Status:** Feature-complete on the development machine (Windows, simulated hardware). Deployment
+> to the Raspberry Pi and the test with real hardware are still in progress.
+
+## Features
+
+- **One card per audiobook** – every RFID card is assigned to an audiobook folder.
+- **Resume** – removing the card pauses and saves the position; placing it again resumes with a short
+  rewind (configurable). Finished audiobooks start from the beginning.
+- **Buttons** – freely configurable GPIO buttons with a click and a long-press action
+  (e.g. ±30 s, play/pause, next/previous track, restart audiobook).
+- **Rotary encoder** for the volume, with configurable minimum, maximum and step size.
+- **Mobile-friendly web UI** (Blazor Server + MudBlazor, dark mode, installable as PWA)
+  - player with progress, controls and volume
+  - assign cards to audiobooks (the last scanned card is shown live)
+  - create, rename, reset and delete audiobooks, **upload MP3 files** with progress
+  - hardware configuration (pins, button actions, audio output device) with a live input test
+  - settings
+- **Robust** – commands from all inputs go through one ordered queue; a failing hardware component
+  does not stop the others; the position is saved periodically and on shutdown.
+
+## Hardware
+
+| Component | Notes |
+|---|---|
+| Raspberry Pi 4 | Raspberry Pi OS (64 bit) |
+| MFRC522 RFID reader | 13.56 MHz, SPI |
+| USB audio adapter / USB speaker | the Pi 4's 3.5 mm jack also works |
+| 2+ push buttons | connected to GND, internal pull-ups are used |
+| Rotary encoder (e.g. KY-040) | optional push button can be used as an additional button |
+| RFID cards / tags | ISO 14443A (MIFARE) |
+
+### Default wiring
+
+All pins can be changed in the web UI (*Hardware*), except the SPI pins of the RFID reader.
+
+| Device | Signal | GPIO (BCM) | Header pin |
+|---|---|---|---|
+| MFRC522 | SDA (CS) | GPIO8 (CE0) | 24 |
+| | SCK | GPIO11 | 23 |
+| | MOSI | GPIO10 | 19 |
+| | MISO | GPIO9 | 21 |
+| | RST | GPIO25 | 22 |
+| | 3.3 V / GND | – | 1 / 6 |
+| Button "Back" (−30 s) | – | GPIO5 | 29 |
+| Button "Forward" (+30 s) | – | GPIO6 | 31 |
+| Rotary encoder | CLK (A) | GPIO17 | 11 |
+| | DT (B) | GPIO27 | 13 |
+| | + / GND | 3.3 V / – | 17 / 9 |
+
+Buttons connect the GPIO to GND. If the encoder turns the wrong way, swap pin A and B in the web UI.
+
+## Architecture
+
+```
+StoryBox.Core       Domain model, command queue, playback state machine, settings, services
+StoryBox.Data       SQLite via Dapper, embedded SQL migrations (PRAGMA user_version)
+StoryBox.Playback   LibVLCSharp player (+ simulated player for development)
+StoryBox.Hardware   MFRC522, GPIO buttons, rotary encoder (+ fakes for development)
+StoryBox.NET        ASP.NET Core host, Blazor Server web UI, upload endpoint
+StoryBox.Tests      xUnit tests
+```
+
+- All inputs (RFID, buttons, encoder, web UI, player events) are translated into commands and written
+  into a `Channel<T>`. A single consumer processes them in order, so there are no race conditions in
+  the playback logic.
+- Audiobooks are folders below the library path; every folder contains the MP3 files of one
+  audiobook (sorted naturally, e.g. `2.mp3` before `10.mp3`). The position is stored per audiobook
+  as file name + offset.
+- Settings are stored as key-value pairs; new settings only need a definition in code.
+
+## Development
+
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download). No Raspberry Pi is needed –
+RFID reader, buttons and encoder are simulated.
+
+```bash
+dotnet run --project StoryBox.NET --launch-profile http
+```
+
+Open <http://localhost:5206>. In the development environment the hardware is simulated; the simulator
+is shown at the bottom of the *Hardware* page (place/remove a card, press buttons, turn the encoder).
+Audiobooks are stored in `StoryBox.NET/data/audiobooks`, the database in `StoryBox.NET/data`.
+
+In Rider / Visual Studio use the launch profile **`http`** (it sets `ASPNETCORE_ENVIRONMENT=Development`).
+
+By default the development environment also uses a simulated player. To hear real audio on Windows
+(libvlc is included for Windows builds), set `Playback:Simulate` to `false`, e.g. via the environment
+variable `Playback__Simulate=false`.
+
+Run the tests:
+
+```bash
+dotnet test
+```
+
+## Configuration
+
+`appsettings.json` / `appsettings.{Environment}.json` or environment variables (`Section__Key`):
+
+| Key | Default | Description |
+|---|---|---|
+| `Database:Path` | `data/storybox.db` | SQLite file (relative to the application folder) |
+| `Library:Path` | `data/audiobooks` | Folder with one sub folder per audiobook |
+| `Library:MaxUploadMb` | `1024` | Maximum size of an uploaded file |
+| `Playback:Simulate` | `false` | Use the simulated player instead of VLC |
+| `Playback:AudioOutput` | – | VLC audio output module, e.g. `alsa` |
+| `Playback:AudioDevice` | – | ALSA device used at startup, e.g. `plughw:CARD=Device,DEV=0` |
+| `Playback:ExtraVlcOptions` | – | Additional libvlc options |
+| `Hardware:UseFakes` | `false` | Use simulated hardware |
+
+Everything else (volume limits, resume rewind, pins, button actions, audio output device) is configured
+in the web UI and stored in the database.
+
+## Deployment on the Raspberry Pi
+
+> Work in progress – the steps below have not been verified on real hardware yet.
+
+1. Enable SPI: `sudo raspi-config` → *Interface Options* → *SPI*.
+2. Install libvlc: `sudo apt install libvlc5 vlc-plugin-base`.
+3. Download and extract the latest release (self-contained, no .NET installation needed):
+   ```bash
+   wget https://github.com/<owner>/StoryBox.NET/releases/latest/download/storybox-linux-arm64.tar.gz
+   tar -xzf storybox-linux-arm64.tar.gz
+   ```
+4. Run it (in production the web UI listens on port 5000): `./storybox/StoryBox.NET`
+5. Optional: share the audiobook folder via Samba to copy files from other computers.
+
+A systemd service and a detailed setup guide will follow.
+
+### Building the package yourself
+
+```bash
+dotnet publish StoryBox.NET -p:PublishProfile=linux-arm64
+```
+
+The output is written to `StoryBox.NET/bin/publish/linux-arm64` (same settings as the release
+workflow: self-contained, ReadyToRun, linux-arm64).
+
+## Releases
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The release contains `storybox-linux-arm64.tar.gz` and its SHA-256 checksum. Tags with a suffix
+(e.g. `v1.1.0-beta.1`) are published as pre-release. Every push and pull request to `main` is built
+and tested by `.github/workflows/ci.yml`.
+
+## Security
+
+The web UI has **no authentication**. Run StoryBox only in a trusted home network and do not expose it
+to the internet.
+
+## Third-party components
+
+| Component | License |
+|---|---|
+| [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) / libvlc | LGPL-2.1 (libvlc is loaded as a separate shared library) |
+| [MudBlazor](https://mudblazor.com) | MIT |
+| [Dapper](https://github.com/DapperLib/Dapper) | Apache-2.0 |
+| [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) / SQLite | MIT / Public Domain |
+| [.NET IoT Libraries](https://github.com/dotnet/iot) (System.Device.Gpio, Iot.Device.Bindings) | MIT |
+
+Windows builds include the libvlc binaries from the `VideoLAN.LibVLC.Windows` package (LGPL/GPL);
+they are only used for development. On the Raspberry Pi the system's libvlc is used.
+
+## License
+
+[MIT](LICENSE) © 2026 Claas Diederichs

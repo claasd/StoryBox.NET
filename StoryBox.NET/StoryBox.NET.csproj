@@ -14,6 +14,11 @@
     <PackageReference Include="VideoLAN.LibVLC.Windows" />
   </ItemGroup>
 
+  <!-- Development settings are not part of a release. -->
+  <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\StoryBox.Core\StoryBox.Core.csproj" />
     <ProjectReference Include="..\StoryBox.Data\StoryBox.Data.csproj" />

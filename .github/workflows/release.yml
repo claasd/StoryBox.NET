@@ -1,0 +1,65 @@
+name: Release
+
+# Builds the Raspberry Pi package (linux-arm64, self-contained) and publishes it as GitHub release.
+# Trigger: push a tag, e.g.  git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release (e.g. v1.0.0)
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  PACKAGE: storybox-linux-arm64
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Determine version
+        run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: dotnet test -c Release --filter "Category!=Vlc"
+
+      - name: Publish
+        run: >
+          dotnet publish StoryBox.NET
+          -p:PublishProfile=linux-arm64
+          -p:Version=${{ env.VERSION }}
+          -o publish/storybox
+
+      - name: Package
+        run: |
+          chmod +x publish/storybox/StoryBox.NET
+          echo "${VERSION}" > publish/storybox/VERSION
+          mkdir -p dist
+          tar -C publish -czf "dist/${PACKAGE}.tar.gz" storybox
+          (cd dist && sha256sum "${PACKAGE}.tar.gz" > "${PACKAGE}.tar.gz.sha256")
+          ls -lh dist
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          if [[ "${TAG}" == *-* ]]; then prerelease="--prerelease"; fi
+          gh release create "${TAG}" dist/* \
+            --title "StoryBox ${TAG}" \
+            --generate-notes \
+            ${prerelease}
