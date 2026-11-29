@@ -75,12 +75,7 @@ public static class StoryBoxSettings
             errors.Add("Start-Lautstärke muss zwischen minimaler und maximaler Lautstärke liegen.");
         }
 
-        int[] pins = [settings.Get(EncoderPinA), settings.Get(EncoderPinB), settings.Get(RfidResetPin)];
-        if (pins.Distinct().Count() != pins.Length)
-        {
-            errors.Add("Drehgeber- und RFID-Pins müssen unterschiedlich sein.");
-        }
-
+        // Pin conflicts are validated by HardwareConfigurationValidator (including buttons).
         return errors;
     }
 }

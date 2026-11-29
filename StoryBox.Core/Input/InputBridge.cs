@@ -13,6 +13,7 @@ namespace StoryBox.Core.Input;
 public sealed class InputBridge(
     IInputSource inputSource,
     IButtonRepository buttonRepository,
+    IHardwareConfigurationService hardwareConfiguration,
     InputCommandMapper mapper,
     ICommandQueue queue,
     ILogger<InputBridge> logger) : IHostedService
@@ -23,11 +24,13 @@ public sealed class InputBridge(
     {
         await ReloadButtonsAsync(cancellationToken);
         inputSource.InputReceived += OnInputReceived;
+        hardwareConfiguration.Changed += OnHardwareConfigurationChanged;
     }
 
     public Task StopAsync(CancellationToken cancellationToken)
     {
         inputSource.InputReceived -= OnInputReceived;
+        hardwareConfiguration.Changed -= OnHardwareConfigurationChanged;
         return Task.CompletedTask;
     }
 
@@ -36,6 +39,18 @@ public sealed class InputBridge(
     {
         var buttons = await buttonRepository.GetAllAsync(cancellationToken);
         _buttons = buttons.ToDictionary(b => b.Id);
+    }
+
+    private async void OnHardwareConfigurationChanged(object? sender, EventArgs e)
+    {
+        try
+        {
+            await ReloadButtonsAsync(CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Reloading the button configuration failed");
+        }
     }
 
     private void OnInputReceived(object? sender, InputEvent inputEvent)

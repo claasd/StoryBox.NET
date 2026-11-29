@@ -56,9 +56,12 @@ public class FakeHardwareTests
     }
 
     [Fact]
-    public void AddStoryBoxHardware_WithoutFakes_ThrowsUntilRealHardwareIsImplemented()
+    public void AddStoryBoxHardware_WithoutFakes_RegistersSwitchableRfidReader()
     {
-        Assert.Throws<InvalidOperationException>(() => BuildProvider(useFakes: false));
+        using var provider = BuildProvider(useFakes: false);
+
+        Assert.IsType<StoryBox.Hardware.Rfid.SwitchableRfidReader>(provider.GetRequiredService<IRfidReader>());
+        Assert.Null(provider.GetRequiredService<IRfidReader>().ReadCardUid());
     }
 
     private static ServiceProvider BuildProvider(bool useFakes)

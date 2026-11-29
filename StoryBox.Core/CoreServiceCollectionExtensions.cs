@@ -15,7 +15,7 @@ public static class CoreServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the core services. Requires implementations of the repositories, <see cref="IAudioPlayer"/>,
-    /// <see cref="IRfidReader"/> and <see cref="IInputSource"/>.
+    /// <see cref="IRfidReader"/>, <see cref="IInputSource"/> and <see cref="IHardwareStatusProvider"/>.
     /// </summary>
     public static IServiceCollection AddStoryBoxCore(this IServiceCollection services, IConfiguration configuration)
     {
@@ -35,6 +35,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<PlaybackController>();
         services.AddSingleton<IPlayerStateProvider>(sp => sp.GetRequiredService<PlaybackController>());
 
+        services.AddSingleton<IHardwareConfigurationService, HardwareConfigurationService>();
         services.AddSingleton<InputCommandMapper>();
         services.AddSingleton<InputBridge>();
 

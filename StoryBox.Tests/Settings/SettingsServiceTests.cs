@@ -100,16 +100,4 @@ public class SettingsServiceTests
         Assert.True(result.Success);
         Assert.Equal(1, _store.SaveCount);
     }
-
-    [Fact]
-    public async Task Update_RejectsDuplicatePins()
-    {
-        await _service.InitializeAsync(CancellationToken.None);
-
-        var result = await _service.UpdateAsync(
-            new Dictionary<SettingDefinition, string> { [StoryBoxSettings.EncoderPinB] = "17" },
-            CancellationToken.None);
-
-        Assert.False(result.Success);
-    }
 }
