@@ -1,4 +1,6 @@
 ﻿@inherits LayoutComponentBase
+@using StoryBox.Core.Settings
+@inject ISettingsReader Settings
 
 <MudThemeProvider @ref="_themeProvider" IsDarkMode="_isDarkMode" />
 <MudPopoverProvider />
@@ -8,7 +10,7 @@
 <MudLayout>
     <MudAppBar Elevation="1" Dense="true">
         <MudIcon Icon="@Icons.Material.Filled.MenuBook" Class="mr-2" />
-        <MudText Typo="Typo.h6">StoryBox</MudText>
+        <MudText Typo="Typo.h6">@Settings.Get(StoryBoxSettings.AppTitle)</MudText>
     </MudAppBar>
     <MudMainContent Class="main-content">
         <MudContainer MaxWidth="MaxWidth.Small" Class="pa-3">

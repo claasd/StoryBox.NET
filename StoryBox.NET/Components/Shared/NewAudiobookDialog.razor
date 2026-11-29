@@ -31,19 +31,19 @@
 
     private bool IsValid => !string.IsNullOrWhiteSpace(_name) && _folderError is null && _folder.Length > 0;
 
-    private void OnNameChanged(string value)
+    private void OnNameChanged(string? value)
     {
-        _name = value;
+        _name = value ?? string.Empty;
         if (!_folderEdited)
         {
-            SetFolder(FolderNames.Suggest(value));
+            SetFolder(FolderNames.Suggest(_name));
         }
     }
 
-    private void OnFolderChanged(string value)
+    private void OnFolderChanged(string? value)
     {
         _folderEdited = true;
-        SetFolder(value);
+        SetFolder(value ?? string.Empty);
     }
 
     private void SetFolder(string value)

@@ -148,7 +148,7 @@
     <value>OK</value>
   </data>
   <data name="Common.PageTitle" xml:space="preserve">
-    <value>StoryBox – {0}</value>
+    <value>{0} – {1}</value>
   </data>
   <data name="Common.Save" xml:space="preserve">
     <value>Save</value>

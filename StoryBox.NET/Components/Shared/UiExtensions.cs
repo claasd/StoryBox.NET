@@ -43,8 +43,4 @@ public static class UiExtensions
 
     public static string ToDisplayText(this PlaybackStatus status, IStringLocalizer localizer) =>
         localizer[$"Status.{status}"];
-
-    /// <summary>"StoryBox – {page}"</summary>
-    public static string PageTitle(this IStringLocalizer localizer, string pageKey) =>
-        localizer["Common.PageTitle", localizer[pageKey]];
 }

@@ -13,7 +13,7 @@
 @inject IAudioDeviceProvider AudioDevices
 @inject StoryBox.Core.Settings.ISettingsService SettingsService
 
-<PageTitle>@L.PageTitle("Hw.Title")</PageTitle>
+<AppPageTitle Key="Hw.Title" />
 
 <MudText Typo="Typo.h5" Class="mb-3">@L["Hw.Title"]</MudText>
 
@@ -53,7 +53,7 @@
         <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" aria-label="@L["Hw.ReloadDevices"]"
                        OnClick="LoadAudioDevices" />
     </MudStack>
-    <MudSelect T="string" @bind-Value="_audioDevice" Label="@L["Hw.OutputDevice"]" Variant="Variant.Outlined"
+    <MudSelect T="string" Value="_audioDevice" ValueChanged="v => _audioDevice = v ?? string.Empty" Label="@L["Hw.OutputDevice"]" Variant="Variant.Outlined"
                Margin="Margin.Dense" ToStringFunc="AudioDeviceLabel">
         <MudSelectItem T="string" Value="string.Empty">@L["Hw.DefaultDevice"]</MudSelectItem>
         @foreach (var device in _audioDevices)
@@ -84,7 +84,7 @@
     {
         <MudPaper Class="pa-3 mb-2" Elevation="1">
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                <MudTextField @bind-Value="button.Name" Label="@L["Common.Name"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudTextField T="string" Value="button.Name" ValueChanged="v => button.Name = v ?? string.Empty" Label="@L["Common.Name"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
                 <MudSwitch @bind-Value="button.Enabled" Color="Color.Primary" aria-label="@L["Hw.Enabled"]" />
                 <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="@L["Hw.RemoveButton"]"
                                OnClick="() => _buttons.Remove(button)" />

@@ -5,7 +5,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 
-<PageTitle>@L.PageTitle("Settings.Title")</PageTitle>
+<AppPageTitle Key="Settings.Title" />
 
 <MudText Typo="Typo.h5" Class="mb-3">@L["Settings.Title"]</MudText>
 
@@ -26,8 +26,8 @@
                                          Variant="Variant.Outlined" Margin="Margin.Dense" />
                         break;
                     case ChoiceSetting choice:
-                        <MudSelect T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v"
-                                   Label="@definition.Label" ToStringFunc="choice.OptionLabel"
+                        <MudSelect T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v ?? choice.Default"
+                                   Label="@definition.Label" ToStringFunc="v => choice.OptionLabel(v ?? choice.Default)"
                                    Error="error is not null" ErrorText="@error"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
                             @foreach (var option in choice.Options)
@@ -42,7 +42,7 @@
                                    Label="@definition.Label" Color="Color.Primary" />
                         break;
                     default:
-                        <MudTextField T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v"
+                        <MudTextField T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v ?? string.Empty"
                                       Label="@definition.Label" HelperText="@definition.Description"
                                       Error="error is not null" ErrorText="@error"
                                       Variant="Variant.Outlined" Margin="Margin.Dense" />
@@ -105,9 +105,9 @@
                 return;
             }
 
-            if (changes.ContainsKey(StoryBoxSettings.Language))
+            if (changes.ContainsKey(StoryBoxSettings.Language) || changes.ContainsKey(StoryBoxSettings.AppTitle))
             {
-                // The language is applied per connection: reload the page.
+                // Language and app title are applied per connection / in the layout: reload the page.
                 Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
                 return;
             }

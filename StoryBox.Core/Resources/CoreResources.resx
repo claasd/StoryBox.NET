@@ -246,4 +246,10 @@
   <data name="Upload.TooLarge" xml:space="preserve">
     <value>"{0}" is larger than {1} MB.</value>
   </data>
+  <data name="Setting.ui.title" xml:space="preserve">
+    <value>App name</value>
+  </data>
+  <data name="Setting.ui.title.Description" xml:space="preserve">
+    <value>Shown in the app bar, the browser tab and on the home screen.</value>
+  </data>
 </root>

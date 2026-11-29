@@ -9,7 +9,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="StoryBox" />
+    <meta name="apple-mobile-web-app-title" content="@Settings.Get(StoryBox.Core.Settings.StoryBoxSettings.AppTitle)" />
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
@@ -26,6 +26,8 @@
 </body>
 
 </html>
+
+@inject StoryBox.Core.Settings.ISettingsReader Settings
 
 @code {
     [CascadingParameter]

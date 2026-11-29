@@ -11,6 +11,10 @@ public static class StoryBoxSettings
     public static readonly ChoiceSetting Language = new(
         "ui.language", SettingCategory.General, Default: "en", Options: ["en", "de"]);
 
+    /// <summary>Name shown in the app bar, the browser tab and on the home screen.</summary>
+    public static readonly StringSetting AppTitle = new(
+        "ui.title", SettingCategory.General, Default: "StoryBox", MaxLength: 40);
+
     // --- Audio ---
 
     public static readonly IntSetting DefaultVolume = new(
@@ -53,7 +57,7 @@ public static class StoryBoxSettings
 
     public static IReadOnlyList<SettingDefinition> All { get; } =
     [
-        Language,
+        Language, AppTitle,
         DefaultVolume, MinVolume, MaxVolume, VolumeStep,
         ResumeRewindSeconds, SavePositionIntervalSeconds,
         EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice,

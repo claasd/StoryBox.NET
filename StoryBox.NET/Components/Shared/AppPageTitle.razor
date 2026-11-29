@@ -1,0 +1,11 @@
+@using StoryBox.Core.Settings
+@inject ISettingsReader Settings
+
+@* Browser tab title: "<app name> – <page>". *@
+<PageTitle>@L["Common.PageTitle", Settings.Get(StoryBoxSettings.AppTitle), L[Key]]</PageTitle>
+
+@code {
+    /// <summary>Resource key of the page name.</summary>
+    [Parameter, EditorRequired]
+    public string Key { get; set; } = string.Empty;
+}
