@@ -40,5 +40,9 @@ internal sealed class FakeAudioPlayer : IAudioPlayer
         Position = TimeSpan.Zero;
     }
 
+    public string? OutputDevice { get; private set; }
+
+    public void SetOutputDevice(string? deviceId) => OutputDevice = deviceId;
+
     public void RaiseEndReached() => EndReached?.Invoke(this, EventArgs.Empty);
 }

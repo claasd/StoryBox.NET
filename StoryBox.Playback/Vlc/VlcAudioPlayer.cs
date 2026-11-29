@@ -13,7 +13,7 @@ namespace StoryBox.Playback.Vlc;
 /// <item>A playback error is reported as <see cref="EndReached"/>, so the next track is played.</item>
 /// </list>
 /// </summary>
-internal sealed class VlcAudioPlayer : IAudioPlayer, IDisposable
+internal sealed class VlcAudioPlayer : IAudioPlayer, IAudioDeviceProvider, IDisposable
 {
     private enum State
     {
@@ -37,6 +37,8 @@ internal sealed class VlcAudioPlayer : IAudioPlayer, IDisposable
     /// <summary>Started, but VLC has not reported "playing" yet; its time is not valid yet.</summary>
     private bool _awaitingStart;
     private int _volume;
+    private volatile string? _outputDevice;
+    private int _disposed;
 
     public VlcAudioPlayer(IVlcEngine engine, ILogger<VlcAudioPlayer> logger)
     {
@@ -187,8 +189,25 @@ internal sealed class VlcAudioPlayer : IAudioPlayer, IDisposable
         }
     }
 
+    public void SetOutputDevice(string? deviceId)
+    {
+        _outputDevice = deviceId;
+        if (deviceId is not null)
+        {
+            _engine.SetOutputDevice(deviceId);
+        }
+    }
+
+    public IReadOnlyList<AudioDevice> GetDevices() => _engine.GetOutputDevices();
+
     public void Dispose()
     {
+        // Idempotent: the DI container may dispose the instance once per registered interface.
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         _engine.EventRaised -= OnEngineEvent;
         _engine.Dispose();
     }
@@ -206,6 +225,12 @@ internal sealed class VlcAudioPlayer : IAudioPlayer, IDisposable
                     {
                         // Pause was requested before VLC started; apply it now.
                         _engine.SetPause(true);
+                    }
+
+                    // Some outputs only accept the device once playback runs; the switch may reset the volume.
+                    if (_outputDevice is { } device)
+                    {
+                        _engine.SetOutputDevice(device);
                     }
 
                     _engine.Volume = Volatile.Read(ref _volume);

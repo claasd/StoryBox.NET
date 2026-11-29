@@ -11,7 +11,7 @@ namespace StoryBox.Playback.Simulation;
 public sealed class SimulatedAudioPlayer(
     IOptions<PlaybackOptions> options,
     TimeProvider timeProvider,
-    ILogger<SimulatedAudioPlayer> logger) : IAudioPlayer, IDisposable
+    ILogger<SimulatedAudioPlayer> logger) : IAudioPlayer, IAudioDeviceProvider, IDisposable
 {
     private readonly Lock _gate = new();
     private readonly TimeSpan _trackDuration = TimeSpan.FromSeconds(options.Value.SimulatedTrackSeconds);
@@ -118,6 +118,11 @@ public sealed class SimulatedAudioPlayer(
             StopCore();
         }
     }
+
+    public void SetOutputDevice(string? deviceId) =>
+        logger.LogDebug("Simulated output device {Device}", deviceId ?? "(default)");
+
+    public IReadOnlyList<AudioDevice> GetDevices() => [new AudioDevice("simulated", "Simuliertes Gerät")];
 
     public void Dispose()
     {

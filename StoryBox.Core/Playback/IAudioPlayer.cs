@@ -26,4 +26,10 @@ public interface IAudioPlayer
 
     /// <summary>Stops playback and closes the file.</summary>
     void Stop();
+
+    /// <summary>
+    /// Selects the output device (id from <see cref="IAudioDeviceProvider"/>); <c>null</c> = default device.
+    /// Applied immediately if possible, otherwise on the next playback start.
+    /// </summary>
+    void SetOutputDevice(string? deviceId);
 }

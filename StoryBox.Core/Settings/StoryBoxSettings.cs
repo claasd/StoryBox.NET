@@ -44,11 +44,15 @@ public static class StoryBoxSettings
     public static readonly IntSetting RfidChipSelect = new(
         "gpio.rfid.chipSelect", SettingCategory.Hardware, "RFID Chip-Select (CE)", Default: 0, Min: 0, Max: 1);
 
+    /// <summary>Device id as reported by the player; empty = default device.</summary>
+    public static readonly StringSetting AudioOutputDevice = new(
+        "audio.outputDevice", SettingCategory.Hardware, "Audio-Ausgabegerät", Default: "", MaxLength: 512, AllowEmpty: true);
+
     public static IReadOnlyList<SettingDefinition> All { get; } =
     [
         DefaultVolume, MinVolume, MaxVolume, VolumeStep,
         ResumeRewindSeconds, SavePositionIntervalSeconds,
-        EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect,
+        EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice,
     ];
 
     private static readonly Dictionary<string, SettingDefinition> ByKey =

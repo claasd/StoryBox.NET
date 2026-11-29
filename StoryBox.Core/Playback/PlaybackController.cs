@@ -45,6 +45,7 @@ public sealed class PlaybackController(
     public void Initialize()
     {
         player.Volume = ClampVolume(settings.Get(StoryBoxSettings.DefaultVolume));
+        ApplyOutputDevice();
         Publish();
     }
 
@@ -62,7 +63,7 @@ public sealed class PlaybackController(
         RestartBook => RestartBookAsync(cancellationToken),
         VolumeChange v => SetVolumeAsync(player.Volume + v.Delta),
         SetVolume v => SetVolumeAsync(v.Volume),
-        ApplySettings => SetVolumeAsync(player.Volume),
+        ApplySettings => ApplySettingsAsync(),
         TrackEnded e => OnTrackEndedAsync(e.Generation, cancellationToken),
         UnloadAudiobook u => UnloadAudiobookAsync(u.AudiobookId),
         SavePosition => _status == PlaybackStatus.Playing ? SaveAsync(cancellationToken) : Task.CompletedTask,
@@ -319,6 +320,18 @@ public sealed class PlaybackController(
         _status = PlaybackStatus.Playing;
         await SaveAsync(ct);
         Publish();
+    }
+
+    private Task ApplySettingsAsync()
+    {
+        ApplyOutputDevice();
+        return SetVolumeAsync(player.Volume);
+    }
+
+    private void ApplyOutputDevice()
+    {
+        var device = settings.Get(StoryBoxSettings.AudioOutputDevice);
+        player.SetOutputDevice(device.Length == 0 ? null : device);
     }
 
     private Task SetVolumeAsync(int volume)

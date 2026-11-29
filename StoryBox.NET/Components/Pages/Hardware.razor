@@ -10,6 +10,8 @@
 @inject IInputSource InputSource
 @inject IPlayerStateProvider PlayerState
 @inject ISnackbar Snackbar
+@inject IAudioDeviceProvider AudioDevices
+@inject StoryBox.Core.Settings.ISettingsService SettingsService
 
 <PageTitle>StoryBox – Hardware</PageTitle>
 
@@ -42,6 +44,32 @@
     {
         <MudText Typo="Typo.caption" Style="display: block">@entry</MudText>
     }
+</MudPaper>
+
+@* --- Audio output --- *@
+<MudPaper Class="pa-3 mb-3" Elevation="1">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+        <MudText Typo="Typo.subtitle2">Audioausgabe</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" aria-label="Geräte neu laden"
+                       OnClick="LoadAudioDevices" />
+    </MudStack>
+    <MudSelect T="string" @bind-Value="_audioDevice" Label="Ausgabegerät" Variant="Variant.Outlined"
+               Margin="Margin.Dense" ToStringFunc="AudioDeviceLabel">
+        <MudSelectItem T="string" Value="string.Empty">Standard</MudSelectItem>
+        @foreach (var device in _audioDevices)
+        {
+            <MudSelectItem T="string" Value="device.Id">@device.Description</MudSelectItem>
+        }
+        @if (_audioDevice.Length > 0 && _audioDevices.All(d => d.Id != _audioDevice))
+        {
+            <MudSelectItem T="string" Value="_audioDevice">@AudioDeviceLabel(_audioDevice)</MudSelectItem>
+        }
+    </MudSelect>
+    <MudText Typo="Typo.caption" Style="display: block">
+        Wird sofort übernommen, spätestens beim nächsten Abspielen. „Standard“ wirkt erst nach einem Neustart.
+    </MudText>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2" Disabled="_audioDevice == _savedAudioDevice"
+               OnClick="SaveAudioDevice">Übernehmen</MudButton>
 </MudPaper>
 
 @if (_buttons is not null)
@@ -137,6 +165,9 @@
     private int _rfidChipSelect;
     private HardwareValidationResult? _validation;
     private bool _saving;
+    private IReadOnlyList<AudioDevice> _audioDevices = [];
+    private string _audioDevice = string.Empty;
+    private string _savedAudioDevice = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -149,8 +180,50 @@
         EventHandler<PlayerState> playerHandler = (_, _) => Refresh();
         Subscribe(() => PlayerState.StateChanged += playerHandler, () => PlayerState.StateChanged -= playerHandler);
 
+        LoadAudioDevices();
         await Load();
     }
+
+    private void LoadAudioDevices()
+    {
+        try
+        {
+            _audioDevices = AudioDevices.GetDevices();
+        }
+        catch (Exception ex)
+        {
+            _audioDevices = [];
+            Snackbar.Add($"Audiogeräte konnten nicht gelesen werden: {ex.Message}", Severity.Warning);
+        }
+
+        _savedAudioDevice = SettingsService.Get(StoryBox.Core.Settings.StoryBoxSettings.AudioOutputDevice);
+        _audioDevice = _savedAudioDevice;
+    }
+
+    private async Task SaveAudioDevice()
+    {
+        var result = await SettingsService.UpdateAsync(
+            new Dictionary<StoryBox.Core.Settings.SettingDefinition, string>
+            {
+                [StoryBox.Core.Settings.StoryBoxSettings.AudioOutputDevice] = _audioDevice,
+            },
+            CancellationToken.None);
+
+        if (result.Success)
+        {
+            _savedAudioDevice = _audioDevice;
+            Snackbar.Add("Ausgabegerät übernommen", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add(string.Join(" ", result.FieldErrors.Values.Concat(result.GeneralErrors)), Severity.Error);
+        }
+    }
+
+    private string AudioDeviceLabel(string? id) =>
+        string.IsNullOrEmpty(id)
+            ? "Standard"
+            : _audioDevices.FirstOrDefault(d => d.Id == id)?.Description ?? $"{id} (nicht gefunden)";
 
     private async Task Load()
     {

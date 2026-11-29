@@ -2,6 +2,7 @@ using System.Globalization;
 using LibVLCSharp.Shared;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using StoryBox.Core.Playback;
 
 namespace StoryBox.Playback.Vlc;
 
@@ -14,6 +15,7 @@ internal sealed class LibVlcEngine : IVlcEngine
     private static readonly int ProbeTimeoutMs = 5000;
 
     private readonly ILogger<LibVlcEngine> _logger;
+    private readonly string? _audioOutput;
     private readonly LibVLC _libVlc;
     private readonly MediaPlayer _player;
     private readonly Lock _dispatchGate = new();
@@ -25,6 +27,7 @@ internal sealed class LibVlcEngine : IVlcEngine
     public LibVlcEngine(IOptions<PlaybackOptions> options, ILogger<LibVlcEngine> logger)
     {
         _logger = logger;
+        _audioOutput = string.IsNullOrWhiteSpace(options.Value.AudioOutput) ? null : options.Value.AudioOutput.Trim();
         var vlcOptions = BuildOptions(options.Value, logger);
 
         try
@@ -123,6 +126,27 @@ internal sealed class LibVlcEngine : IVlcEngine
     }
 
     public void SetPause(bool pause) => _player.SetPause(pause);
+
+    public IReadOnlyList<AudioDevice> GetOutputDevices()
+    {
+        // The player only enumerates devices once an output exists; otherwise ask the output module directly.
+        var devices = _player.AudioOutputDeviceEnum;
+        if (devices.Length == 0)
+        {
+            var module = _audioOutput ?? (OperatingSystem.IsWindows() ? "mmdevice" : "alsa");
+            devices = _libVlc.AudioOutputDevices(module);
+        }
+
+        return
+        [
+            .. devices
+                .Where(d => !string.IsNullOrEmpty(d.DeviceIdentifier))
+                .Select(d => new AudioDevice(d.DeviceIdentifier, string.IsNullOrEmpty(d.Description) ? d.DeviceIdentifier : d.Description))
+                .DistinctBy(d => d.Id),
+        ];
+    }
+
+    public void SetOutputDevice(string deviceId) => _player.SetOutputDevice(deviceId);
 
     public void Stop()
     {

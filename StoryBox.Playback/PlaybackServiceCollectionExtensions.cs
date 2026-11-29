@@ -20,16 +20,20 @@ public static class PlaybackServiceCollectionExtensions
         var options = section.Get<PlaybackOptions>() ?? new PlaybackOptions();
         if (options.Simulate)
         {
-            services.AddSingleton<IAudioPlayer, SimulatedAudioPlayer>();
+            services.AddSingleton<SimulatedAudioPlayer>();
+            services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<SimulatedAudioPlayer>());
+            services.AddSingleton<IAudioDeviceProvider>(sp => sp.GetRequiredService<SimulatedAudioPlayer>());
         }
         else
         {
             // The engine is owned (and disposed) by the player, so it is not registered separately.
-            services.AddSingleton<IAudioPlayer>(sp => new VlcAudioPlayer(
+            services.AddSingleton(sp => new VlcAudioPlayer(
                 new LibVlcEngine(
                     sp.GetRequiredService<IOptions<PlaybackOptions>>(),
                     sp.GetRequiredService<ILogger<LibVlcEngine>>()),
                 sp.GetRequiredService<ILogger<VlcAudioPlayer>>()));
+            services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<VlcAudioPlayer>());
+            services.AddSingleton<IAudioDeviceProvider>(sp => sp.GetRequiredService<VlcAudioPlayer>());
         }
 
         return services;

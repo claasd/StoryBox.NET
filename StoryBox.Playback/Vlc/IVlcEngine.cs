@@ -1,3 +1,5 @@
+using StoryBox.Core.Playback;
+
 namespace StoryBox.Playback.Vlc;
 
 internal enum VlcEvent
@@ -32,6 +34,11 @@ internal interface IVlcEngine : IDisposable
     void Start(string path, TimeSpan startTime);
 
     void SetPause(bool pause);
+
+    IReadOnlyList<AudioDevice> GetOutputDevices();
+
+    /// <summary>Moves the audio output to the device (may only take effect while playing).</summary>
+    void SetOutputDevice(string deviceId);
 
     void Stop();
 }

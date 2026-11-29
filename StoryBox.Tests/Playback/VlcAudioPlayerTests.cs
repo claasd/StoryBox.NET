@@ -213,6 +213,12 @@ public sealed class VlcAudioPlayerTests : IDisposable
 
         public void Stop() => StopCount++;
 
+        public IReadOnlyList<StoryBox.Core.Playback.AudioDevice> GetOutputDevices() => [];
+
+        public void SetOutputDevice(string deviceId)
+        {
+        }
+
         public void Raise(VlcEvent vlcEvent) => EventRaised?.Invoke(this, vlcEvent);
 
         public void Dispose()
