@@ -93,9 +93,7 @@ public sealed class VlcIntegrationTests : IDisposable
         Assert.False(Player.IsPlaying);
     }
 
-    // TODO: libvlc 3.0.24 (Windows) crashes natively (segfault) when playing a non-audio file.
-    // Disabled until investigated; see open points of phase 4.
-    [SkippableFact(Skip = "Broken: libvlc crashes natively on invalid files - to be investigated")]
+    [SkippableFact]
     public async Task InvalidFile_IsReportedAsEndReached()
     {
         var path = Path.Combine(_directory, "broken.mp3");

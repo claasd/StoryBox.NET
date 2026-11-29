@@ -19,6 +19,7 @@ internal sealed class LibVlcEngine : IVlcEngine
     private readonly Lock _dispatchGate = new();
     private Task _dispatchChain = Task.CompletedTask;
     private Media? _media;
+    private (string Path, Media Media)? _probed;
     private long _mediaToken;
 
     public LibVlcEngine(IOptions<PlaybackOptions> options, ILogger<LibVlcEngine> logger)
@@ -58,8 +59,27 @@ internal sealed class LibVlcEngine : IVlcEngine
 
     public async Task<TimeSpan> ProbeDurationAsync(string path, CancellationToken cancellationToken)
     {
-        using var media = new Media(_libVlc, path, FromType.FromPath);
-        var status = await media.Parse(MediaParseOptions.ParseLocal, ProbeTimeoutMs, cancellationToken);
+        var media = new Media(_libVlc, path, FromType.FromPath);
+        MediaParsedStatus status;
+        try
+        {
+            // Parse completes on a libvlc thread. Without a synchronization context the continuation would run
+            // inline inside the libvlc callback, so disposing the media or calling Play() there crashes libvlc
+            // natively. ForceYielding moves the continuation to the thread pool.
+            status = await media.Parse(MediaParseOptions.ParseLocal, ProbeTimeoutMs, cancellationToken)
+                .ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+        }
+        catch
+        {
+            media.Dispose();
+            throw;
+        }
+
+        // Keep the parsed media for Start() instead of disposing it right away (libvlc may still be
+        // finishing the parse callback); it is disposed when replaced.
+        _probed?.Media.Dispose();
+        _probed = (path, media);
+
         if (status != MediaParsedStatus.Done || media.Duration <= 0)
         {
             _logger.LogWarning("Could not determine duration of {Path} ({Status})", path, status);
@@ -71,7 +91,17 @@ internal sealed class LibVlcEngine : IVlcEngine
 
     public void Start(string path, TimeSpan startTime)
     {
-        var media = new Media(_libVlc, path, FromType.FromPath);
+        Media media;
+        if (_probed is { } probed && probed.Path == path)
+        {
+            media = probed.Media;
+            _probed = null;
+        }
+        else
+        {
+            media = new Media(_libVlc, path, FromType.FromPath);
+        }
+
         if (startTime > TimeSpan.Zero)
         {
             media.AddOption(":start-time=" + startTime.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture));
@@ -105,6 +135,8 @@ internal sealed class LibVlcEngine : IVlcEngine
     public void Dispose()
     {
         Stop();
+        _probed?.Media.Dispose();
+        _probed = null;
         _player.Dispose();
         _libVlc.Log -= OnVlcLog;
         _libVlc.Dispose();
