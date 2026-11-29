@@ -127,7 +127,7 @@ in the web UI and stored in the database.
 2. Install libvlc: `sudo apt install libvlc5 vlc-plugin-base`.
 3. Download and extract the latest release (self-contained, no .NET installation needed):
    ```bash
-   wget https://github.com/<owner>/StoryBox.NET/releases/latest/download/storybox-linux-arm64.tar.gz
+   wget https://github.com/claasd/StoryBox.NET/releases/latest/download/storybox-linux-arm64.tar.gz
    tar -xzf storybox-linux-arm64.tar.gz
    ```
 4. Run it (in production the web UI listens on port 5000): `./storybox/StoryBox.NET`
