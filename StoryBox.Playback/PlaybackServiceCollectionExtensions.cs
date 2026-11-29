@@ -1,8 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using StoryBox.Core.Playback;
 using StoryBox.Playback.Simulation;
+using StoryBox.Playback.Vlc;
 
 namespace StoryBox.Playback;
 
@@ -21,9 +24,12 @@ public static class PlaybackServiceCollectionExtensions
         }
         else
         {
-            // TODO Phase 4: register LibVLCSharp player.
-            throw new InvalidOperationException(
-                "The VLC player is not implemented yet. Set 'Playback:Simulate' to true.");
+            // The engine is owned (and disposed) by the player, so it is not registered separately.
+            services.AddSingleton<IAudioPlayer>(sp => new VlcAudioPlayer(
+                new LibVlcEngine(
+                    sp.GetRequiredService<IOptions<PlaybackOptions>>(),
+                    sp.GetRequiredService<ILogger<LibVlcEngine>>()),
+                sp.GetRequiredService<ILogger<VlcAudioPlayer>>()));
         }
 
         return services;

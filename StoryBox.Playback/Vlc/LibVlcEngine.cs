@@ -1,0 +1,189 @@
+using System.Globalization;
+using LibVLCSharp.Shared;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace StoryBox.Playback.Vlc;
+
+/// <summary>
+/// <see cref="IVlcEngine"/> on top of LibVLCSharp. Rule: never call into libvlc from a libvlc event
+/// callback (deadlock); callbacks only capture the event and dispatch it.
+/// </summary>
+internal sealed class LibVlcEngine : IVlcEngine
+{
+    private static readonly int ProbeTimeoutMs = 5000;
+
+    private readonly ILogger<LibVlcEngine> _logger;
+    private readonly LibVLC _libVlc;
+    private readonly MediaPlayer _player;
+    private readonly Lock _dispatchGate = new();
+    private Task _dispatchChain = Task.CompletedTask;
+    private Media? _media;
+    private long _mediaToken;
+
+    public LibVlcEngine(IOptions<PlaybackOptions> options, ILogger<LibVlcEngine> logger)
+    {
+        _logger = logger;
+        var vlcOptions = BuildOptions(options.Value, logger);
+
+        try
+        {
+            LibVLCSharp.Shared.Core.Initialize();
+            _libVlc = new LibVLC(vlcOptions);
+        }
+        catch (Exception ex) when (ex is VLCException or DllNotFoundException or TypeInitializationException)
+        {
+            throw new InvalidOperationException(
+                "libvlc could not be loaded. On Raspberry Pi OS install it with " +
+                "'sudo apt install libvlc5 vlc-plugin-base'.", ex);
+        }
+
+        _libVlc.Log += OnVlcLog;
+        _player = new MediaPlayer(_libVlc);
+        logger.LogInformation("libvlc {Version} initialized ({Options})", _libVlc.Version, string.Join(' ', vlcOptions));
+    }
+
+    public event EventHandler<VlcEvent>? EventRaised;
+
+    public long TimeMs
+    {
+        get => _player.Time;
+        set => _player.Time = value;
+    }
+
+    public int Volume
+    {
+        set => _player.Volume = value;
+    }
+
+    public async Task<TimeSpan> ProbeDurationAsync(string path, CancellationToken cancellationToken)
+    {
+        using var media = new Media(_libVlc, path, FromType.FromPath);
+        var status = await media.Parse(MediaParseOptions.ParseLocal, ProbeTimeoutMs, cancellationToken);
+        if (status != MediaParsedStatus.Done || media.Duration <= 0)
+        {
+            _logger.LogWarning("Could not determine duration of {Path} ({Status})", path, status);
+            return TimeSpan.Zero;
+        }
+
+        return TimeSpan.FromMilliseconds(media.Duration);
+    }
+
+    public void Start(string path, TimeSpan startTime)
+    {
+        var media = new Media(_libVlc, path, FromType.FromPath);
+        if (startTime > TimeSpan.Zero)
+        {
+            media.AddOption(":start-time=" + startTime.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture));
+        }
+
+        var token = Interlocked.Increment(ref _mediaToken);
+        media.StateChanged += (_, e) => OnMediaStateChanged(token, e.State);
+
+        var previous = _media;
+        _media = media;
+        _player.Media = media;
+        previous?.Dispose();
+
+        if (!_player.Play())
+        {
+            _logger.LogWarning("libvlc refused to play {Path}", path);
+            Dispatch(token, VlcEvent.Error);
+        }
+    }
+
+    public void SetPause(bool pause) => _player.SetPause(pause);
+
+    public void Stop()
+    {
+        Interlocked.Increment(ref _mediaToken);
+        _player.Stop();
+        _media?.Dispose();
+        _media = null;
+    }
+
+    public void Dispose()
+    {
+        Stop();
+        _player.Dispose();
+        _libVlc.Log -= OnVlcLog;
+        _libVlc.Dispose();
+    }
+
+    private void OnMediaStateChanged(long token, VLCState state)
+    {
+        var vlcEvent = state switch
+        {
+            VLCState.Playing => VlcEvent.Playing,
+            VLCState.Ended => VlcEvent.Ended,
+            VLCState.Error => VlcEvent.Error,
+            _ => (VlcEvent?)null,
+        };
+
+        if (vlcEvent is { } e)
+        {
+            Dispatch(token, e);
+        }
+    }
+
+    /// <summary>Raises the event on the thread pool, in order, if the media is still current.</summary>
+    private void Dispatch(long token, VlcEvent vlcEvent)
+    {
+        lock (_dispatchGate)
+        {
+            _dispatchChain = _dispatchChain.ContinueWith(
+                _ =>
+                {
+                    if (token != Interlocked.Read(ref _mediaToken))
+                    {
+                        return;
+                    }
+
+                    try
+                    {
+                        EventRaised?.Invoke(this, vlcEvent);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error in VLC event handler ({Event})", vlcEvent);
+                    }
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.None,
+                TaskScheduler.Default);
+        }
+    }
+
+    private void OnVlcLog(object? sender, LogEventArgs e)
+    {
+        if (e.Level == LibVLCSharp.Shared.LogLevel.Error)
+        {
+            _logger.LogWarning("libvlc: {Module}: {Message}", e.Module, e.Message);
+        }
+    }
+
+    private static string[] BuildOptions(PlaybackOptions options, ILogger logger)
+    {
+        var result = new List<string> { "--no-video", "--quiet" };
+
+        if (!string.IsNullOrWhiteSpace(options.AudioOutput))
+        {
+            result.Add("--aout=" + options.AudioOutput.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.AudioDevice))
+        {
+            if (string.Equals(options.AudioOutput?.Trim(), "alsa", StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add("--alsa-audio-device=" + options.AudioDevice.Trim());
+            }
+            else
+            {
+                logger.LogWarning("Playback:AudioDevice is only supported with Playback:AudioOutput = alsa; ignored");
+            }
+        }
+
+        result.AddRange(options.ExtraVlcOptions.Where(o => !string.IsNullOrWhiteSpace(o)));
+        return [.. result];
+    }
+}

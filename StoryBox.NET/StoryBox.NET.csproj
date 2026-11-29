@@ -9,6 +9,11 @@
     <PackageReference Include="MudBlazor" />
   </ItemGroup>
 
+  <!-- libvlc natives for development on Windows. On the Pi the system libvlc is used (apt). -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))">
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\StoryBox.Core\StoryBox.Core.csproj" />
     <ProjectReference Include="..\StoryBox.Data\StoryBox.Data.csproj" />
