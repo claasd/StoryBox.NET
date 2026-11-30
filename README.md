@@ -6,8 +6,8 @@ Place a card on the box and its audiobook starts playing. Remove the card and pl
 position is saved. Place it again and the story continues where it stopped. Inspired by the
 [Phoniebox](https://phoniebox.de) project, but implemented as a single .NET application.
 
-> **Status:** Feature-complete on the development machine (Windows, simulated hardware). The test on a
-> real Raspberry Pi is still pending.
+> **Status:** Tested on a Raspberry Pi 4 (4 GB, Raspberry Pi OS Lite 64-bit / Debian 13) with MFRC522,
+> push buttons, rotary encoder and a USB soundbar – see the [hardware test checklist](docs/hardware-test.md).
 
 ## Features
 
@@ -123,7 +123,8 @@ in the web UI and stored in the database.
 
 ## Deployment on the Raspberry Pi
 
-> Not yet verified on real hardware – see the [hardware test checklist](docs/hardware-test.md).
+> Verified on a Raspberry Pi 4 with Raspberry Pi OS Lite (64-bit, Debian 13) – see the
+> [hardware test checklist](docs/hardware-test.md).
 
 ### 1. Prepare the SD card
 
