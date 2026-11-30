@@ -13,6 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 // graceful stop on SIGTERM. No effect when not started by systemd.
 builder.Services.AddSystemd();
 
+// Time for a clean stop (saving the position, releasing hardware); below TimeoutStopSec=30 of the service unit.
+builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(20));
+
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddMudServices(config =>

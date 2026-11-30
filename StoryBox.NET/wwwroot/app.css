@@ -42,3 +42,9 @@ h1:focus {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* Space for the fixed bottom navigation (56 px + margin), so the last buttons are not covered.
+   Global on purpose: a scoped ::deep rule in MainLayout does not match, its root consists of components only. */
+.main-content {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+}

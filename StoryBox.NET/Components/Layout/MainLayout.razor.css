@@ -18,8 +18,3 @@
         right: 0.75rem;
         top: 0.5rem;
     }
-
-/* Space for the fixed bottom navigation */
-::deep .main-content {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
-}

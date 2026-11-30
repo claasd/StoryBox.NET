@@ -37,14 +37,24 @@ internal sealed class HardwareManager(
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         configurationService.Changed -= OnConfigurationChanged;
-        await _applyLock.WaitAsync(cancellationToken);
+
+        // Must never throw: an exception here aborts the process during shutdown. Therefore the (possibly already
+        // cancelled) shutdown token is not used; the hardware is released even if the lock was not acquired.
+        var locked = await _applyLock.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         try
         {
             TearDown();
         }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Error while releasing the hardware");
+        }
         finally
         {
-            _applyLock.Release();
+            if (locked)
+            {
+                _applyLock.Release();
+            }
         }
     }
 
