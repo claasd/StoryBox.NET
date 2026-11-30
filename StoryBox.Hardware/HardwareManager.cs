@@ -1,4 +1,5 @@
 using System.Device.Gpio;
+using System.Reflection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using StoryBox.Core;
@@ -126,6 +127,10 @@ internal sealed class HardwareManager(
         try
         {
             _controller = new GpioController();
+            logger.LogInformation(
+                "GPIO libraries: System.Device.Gpio {GpioVersion}, Iot.Device.Bindings {BindingsVersion}",
+                VersionOf(typeof(GpioController)),
+                VersionOf(typeof(Iot.Device.Button.GpioButton)));
         }
         catch (Exception ex)
         {
@@ -144,13 +149,18 @@ internal sealed class HardwareManager(
         {
             status.Add(TryCreate(button.Name, () =>
             {
-                _devices.Add(new GpioButtonInput(button, _controller, Raise));
+                _devices.Add(new GpioButtonInput(button, _controller, Raise, logger));
                 return null;
             }));
         }
 
         return status;
     }
+
+    private static string VersionOf(Type type) =>
+        type.Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? type.Assembly.GetName().Version?.ToString()
+        ?? "unknown";
 
     private HardwareComponentStatus TryCreate(string component, Func<string?> create)
     {
