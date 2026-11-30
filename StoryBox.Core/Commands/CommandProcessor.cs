@@ -48,11 +48,17 @@ internal sealed class CommandProcessor(
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         await base.StopAsync(cancellationToken);
+        logger.LogInformation("Command processing stopped after {Elapsed} ms, saving position", stopwatch.ElapsedMilliseconds);
 
+        // Saving the position is the most important part of the shutdown. It gets its own time limit, because the
+        // host's shutdown token may already be cancelled at this point.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         try
         {
-            await controller.ShutdownAsync(cancellationToken);
+            await controller.ShutdownAsync(timeout.Token);
+            logger.LogInformation("Position saved, playback stopped after {Elapsed} ms", stopwatch.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {

@@ -40,10 +40,12 @@ internal sealed class HardwareManager(
 
         // Must never throw: an exception here aborts the process during shutdown. Therefore the (possibly already
         // cancelled) shutdown token is not used; the hardware is released even if the lock was not acquired.
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var locked = await _applyLock.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         try
         {
             TearDown();
+            logger.LogInformation("Hardware released after {Elapsed} ms", stopwatch.ElapsedMilliseconds);
         }
         catch (Exception ex)
         {
