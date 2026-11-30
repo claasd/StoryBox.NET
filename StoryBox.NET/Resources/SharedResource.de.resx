@@ -489,4 +489,7 @@
   <data name="Settings.PlayJingle" xml:space="preserve">
     <value>Jingle anhören</value>
   </data>
+  <data name="Settings.Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
 </root>
