@@ -13,6 +13,9 @@ internal sealed class GpioButtonInput : IDisposable
 {
     private static readonly TimeSpan Debounce = TimeSpan.FromMilliseconds(50);
 
+    // Double press is disabled, but ButtonBase requires doublePress >= 3 × debounce time.
+    private static readonly TimeSpan UnusedDoublePress = TimeSpan.FromMilliseconds(500);
+
     private readonly GpioButton _button;
     private readonly ButtonGestureTracker _tracker;
     private readonly Action<InputEvent> _raise;
@@ -29,7 +32,7 @@ internal sealed class GpioButtonInput : IDisposable
 
         _button = new GpioButton(
             config.Pin,
-            doublePress: TimeSpan.FromMilliseconds(1),
+            doublePress: UnusedDoublePress,
             holding: holding,
             isPullUp: true,
             hasExternalResistor: false,

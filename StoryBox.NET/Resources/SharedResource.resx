@@ -205,7 +205,7 @@
     <value>Rotary encoder (volume)</value>
   </data>
   <data name="Hw.EncoderHint" xml:space="preserve">
-    <value>Wrong direction? Swap pin A and B.</value>
+    <value>Wrong direction? Swap A/B and save.</value>
   </data>
   <data name="Hw.EventClick" xml:space="preserve">
     <value>{0}: click</value>
@@ -470,5 +470,8 @@
   </data>
   <data name="Upload.Total" xml:space="preserve">
     <value>Total: {0} of {1}</value>
+  </data>
+  <data name="Hw.SwapPins" xml:space="preserve">
+    <value>Swap A/B</value>
   </data>
 </root>

@@ -68,7 +68,10 @@
     <MudText Typo="Typo.caption" Style="display: block">
         @L["Hw.DeviceHint"]
     </MudText>
-    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2" Disabled="_audioDevice == _savedAudioDevice"
+    <MudSwitch T="bool" @bind-Value="_hardwareVolumeFull" Color="Color.Primary" Class="mt-2"
+               Label="@StoryBox.Core.Settings.StoryBoxSettings.HardwareVolumeFull.Label" />
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2"
+               Disabled="_audioDevice == _savedAudioDevice && _hardwareVolumeFull == _savedHardwareVolumeFull"
                OnClick="SaveAudioDevice">@L["Common.Apply"]</MudButton>
 </MudPaper>
 
@@ -110,7 +113,12 @@
     <MudPaper Class="pa-3 mb-2" Elevation="1">
         <PinSelect Label="Pin A (CLK)" @bind-Value="_encoderPinA" UsedPins="UsedPinsExcept(EncoderA)" />
         <PinSelect Label="Pin B (DT)" @bind-Value="_encoderPinB" UsedPins="UsedPinsExcept(EncoderB)" Class="mt-2" />
-        <MudText Typo="Typo.caption">@L["Hw.EncoderHint"]</MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-1">
+            <MudText Typo="Typo.caption">@L["Hw.EncoderHint"]</MudText>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.SwapVert" OnClick="SwapEncoderPins">
+                @L["Hw.SwapPins"]
+            </MudButton>
+        </MudStack>
     </MudPaper>
 
     <MudText Typo="Typo.h6" Class="mt-3 mb-2">@L["Hw.Rfid"]</MudText>
@@ -168,6 +176,8 @@
     private IReadOnlyList<AudioDevice> _audioDevices = [];
     private string _audioDevice = string.Empty;
     private string _savedAudioDevice = string.Empty;
+    private bool _hardwareVolumeFull;
+    private bool _savedHardwareVolumeFull;
 
     protected override async Task OnInitializedAsync()
     {
@@ -198,6 +208,8 @@
 
         _savedAudioDevice = SettingsService.Get(StoryBox.Core.Settings.StoryBoxSettings.AudioOutputDevice);
         _audioDevice = _savedAudioDevice;
+        _savedHardwareVolumeFull = SettingsService.Get(StoryBox.Core.Settings.StoryBoxSettings.HardwareVolumeFull);
+        _hardwareVolumeFull = _savedHardwareVolumeFull;
     }
 
     private async Task SaveAudioDevice()
@@ -206,12 +218,14 @@
             new Dictionary<StoryBox.Core.Settings.SettingDefinition, string>
             {
                 [StoryBox.Core.Settings.StoryBoxSettings.AudioOutputDevice] = _audioDevice,
+                [StoryBox.Core.Settings.StoryBoxSettings.HardwareVolumeFull] = _hardwareVolumeFull ? "true" : "false",
             },
             CancellationToken.None);
 
         if (result.Success)
         {
             _savedAudioDevice = _audioDevice;
+            _savedHardwareVolumeFull = _hardwareVolumeFull;
             Snackbar.Add(L["Hw.DeviceApplied"], Severity.Success);
         }
         else
@@ -269,6 +283,9 @@
             ClickAction = ButtonAction.PlayPause,
         });
     }
+
+    /// <summary>Reverses the direction of the encoder (pins cannot be swapped via the selects, used pins are hidden).</summary>
+    private void SwapEncoderPins() => (_encoderPinA, _encoderPinB) = (_encoderPinB, _encoderPinA);
 
     private static void SetLongPressAction(ButtonEditModel button, ButtonAction? action)
     {

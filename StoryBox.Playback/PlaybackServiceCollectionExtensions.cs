@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StoryBox.Core.Playback;
+using StoryBox.Playback.Alsa;
 using StoryBox.Playback.Simulation;
 using StoryBox.Playback.Vlc;
 
@@ -35,6 +36,9 @@ public static class PlaybackServiceCollectionExtensions
             services.AddSingleton<IAudioPlayer>(sp => sp.GetRequiredService<VlcAudioPlayer>());
             services.AddSingleton<IAudioDeviceProvider>(sp => sp.GetRequiredService<VlcAudioPlayer>());
         }
+
+        services.AddSingleton<AlsaMixer>();
+        services.AddHostedService<AlsaVolumeService>();
 
         return services;
     }

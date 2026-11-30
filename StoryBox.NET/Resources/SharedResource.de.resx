@@ -205,7 +205,7 @@
     <value>Drehgeber (Lautstärke)</value>
   </data>
   <data name="Hw.EncoderHint" xml:space="preserve">
-    <value>Falsche Drehrichtung? Pin A und B tauschen.</value>
+    <value>Falsche Drehrichtung? A/B tauschen und speichern.</value>
   </data>
   <data name="Hw.EventClick" xml:space="preserve">
     <value>{0}: Klick</value>
@@ -470,5 +470,8 @@
   </data>
   <data name="Upload.Total" xml:space="preserve">
     <value>Gesamt: {0} von {1}</value>
+  </data>
+  <data name="Hw.SwapPins" xml:space="preserve">
+    <value>A/B tauschen</value>
   </data>
 </root>

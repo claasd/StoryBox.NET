@@ -18,6 +18,7 @@ internal sealed class LibVlcEngine : IVlcEngine
     private readonly string? _audioOutput;
     private readonly LibVLC _libVlc;
     private readonly MediaPlayer _player;
+    private readonly bool _logEnabled;
     private readonly Lock _dispatchGate = new();
     private Task _dispatchChain = Task.CompletedTask;
     private Media? _media;
@@ -29,6 +30,7 @@ internal sealed class LibVlcEngine : IVlcEngine
         _logger = logger;
         _audioOutput = string.IsNullOrWhiteSpace(options.Value.AudioOutput) ? null : options.Value.AudioOutput.Trim();
         var vlcOptions = BuildOptions(options.Value, logger);
+        logger.LogInformation("Initializing libvlc ({Options})", string.Join(' ', vlcOptions));
 
         try
         {
@@ -42,7 +44,14 @@ internal sealed class LibVlcEngine : IVlcEngine
                 "'sudo apt install libvlc-dev vlc-plugin-base'.", ex);
         }
 
-        _libVlc.Log += OnVlcLog;
+        // The log callback marshals C varargs; on Linux ARM64 (Raspberry Pi) this crashes the process natively
+        // (SIGSEGV on startup). Therefore it is opt-in.
+        _logEnabled = options.Value.VlcLog;
+        if (_logEnabled)
+        {
+            _libVlc.Log += OnVlcLog;
+        }
+
         _player = new MediaPlayer(_libVlc);
         logger.LogInformation("libvlc {Version} initialized ({Options})", _libVlc.Version, string.Join(' ', vlcOptions));
     }
@@ -162,7 +171,11 @@ internal sealed class LibVlcEngine : IVlcEngine
         _probed?.Media.Dispose();
         _probed = null;
         _player.Dispose();
-        _libVlc.Log -= OnVlcLog;
+        if (_logEnabled)
+        {
+            _libVlc.Log -= OnVlcLog;
+        }
+
         _libVlc.Dispose();
     }
 

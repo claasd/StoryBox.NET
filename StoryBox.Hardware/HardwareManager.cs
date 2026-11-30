@@ -168,12 +168,23 @@ internal sealed class HardwareManager(
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Error while releasing {Device}", device.GetType().Name);
+                // Expected on the Raspberry Pi: unregistering the pin callback makes the libgpiod driver re-open
+                // the still requested line ("Device or resource busy"). The line is released together with the
+                // controller below, so this is harmless.
+                logger.LogDebug(ex, "Error while releasing {Device}", device.GetType().Name);
             }
         }
 
         _devices.Clear();
-        _controller?.Dispose();
+        try
+        {
+            _controller?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Error while releasing the GPIO controller");
+        }
+
         _controller = null;
     }
 

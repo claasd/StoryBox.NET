@@ -252,4 +252,7 @@
   <data name="Setting.ui.title.Description" xml:space="preserve">
     <value>Wird in der App-Leiste, im Browser-Tab und auf dem Startbildschirm angezeigt.</value>
   </data>
+  <data name="Setting.audio.hardwareVolumeFull" xml:space="preserve">
+    <value>Hardware-Lautstärke der Soundkarte auf 100 % setzen</value>
+  </data>
 </root>

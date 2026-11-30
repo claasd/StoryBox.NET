@@ -55,12 +55,16 @@ public static class StoryBoxSettings
     public static readonly StringSetting AudioOutputDevice = new(
         "audio.outputDevice", SettingCategory.Hardware, Default: "", MaxLength: 512, AllowEmpty: true);
 
+    /// <summary>Set the hardware playback volume of the selected ALSA sound card to 100 % (Linux).</summary>
+    public static readonly BoolSetting HardwareVolumeFull = new(
+        "audio.hardwareVolumeFull", SettingCategory.Hardware, Default: true);
+
     public static IReadOnlyList<SettingDefinition> All { get; } =
     [
         Language, AppTitle,
         DefaultVolume, MinVolume, MaxVolume, VolumeStep,
         ResumeRewindSeconds, SavePositionIntervalSeconds,
-        EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice,
+        EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice, HardwareVolumeFull,
     ];
 
     private static readonly Dictionary<string, SettingDefinition> ByKey =

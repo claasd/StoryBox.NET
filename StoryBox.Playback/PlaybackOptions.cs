@@ -16,6 +16,12 @@ public sealed class PlaybackOptions
     /// <summary>ALSA device, e.g. <c>plughw:CARD=Device,DEV=0</c>. Requires <see cref="AudioOutput"/> = <c>alsa</c>.</summary>
     public string? AudioDevice { get; init; }
 
+    /// <summary>
+    /// Forward libvlc error messages to the log. Off by default: the libvlc log callback crashes the process
+    /// on Linux ARM64 (Raspberry Pi).
+    /// </summary>
+    public bool VlcLog { get; init; }
+
     /// <summary>Additional libvlc command line options.</summary>
     public string[] ExtraVlcOptions { get; init; } = [];
 }

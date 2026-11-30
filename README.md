@@ -56,7 +56,7 @@ All pins can be changed in the web UI (*Hardware*), except the SPI pins of the R
 | | DT (B) | GPIO27 | 13 |
 | | + / GND | 3.3 V / – | 17 / 9 |
 
-Buttons connect the GPIO to GND. If the encoder turns the wrong way, swap pin A and B in the web UI.
+Buttons connect the GPIO to GND. If the encoder turns the wrong way, use *Swap A/B* on the *Hardware* page and save.
 
 ## Architecture
 
@@ -115,6 +115,7 @@ dotnet test
 | `Playback:AudioOutput` | – | VLC audio output module, e.g. `alsa` |
 | `Playback:AudioDevice` | – | ALSA device used at startup, e.g. `plughw:CARD=Device,DEV=0` |
 | `Playback:ExtraVlcOptions` | – | Additional libvlc options |
+| `Playback:VlcLog` | `false` | Forward libvlc errors to the log (crashes on Linux ARM64, Windows only) |
 | `Hardware:UseFakes` | `false` | Use simulated hardware |
 
 Everything else (volume limits, resume rewind, pins, button actions, audio output device) is configured
@@ -188,6 +189,20 @@ ls /dev/spidev0.0             # SPI enabled?
 
 `.local` names work on Windows, macOS, iOS and most Linux systems; on some Android devices use the
 IP address instead.
+
+### Remote debugging with Rider
+
+`deploy/debug.ps1` builds a debug version for linux-arm64, copies it to the Pi via SSH and runs it in the
+foreground with the production data. The service is stopped meanwhile and started again after `Ctrl+C`.
+
+```powershell
+./deploy/debug.ps1 -HostName <hostname>.local -User <ssh-user>     # -SkipBuild reuses the last build
+```
+
+Then in Rider: *Run* → *Attach to Remote Process* → SSH connection `<ssh-user>@<hostname>.local` →
+process `StoryBox.NET`. The debug instance listens on port 5000. Requirements: SSH access (key recommended),
+the SSH user may use `sudo` and is member of the groups `gpio`, `spi` and `audio` (the default user created
+by the Raspberry Pi Imager is).
 
 ### Building the package yourself
 
