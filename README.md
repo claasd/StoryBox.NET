@@ -14,16 +14,20 @@ position is saved. Place it again and the story continues where it stopped. Insp
 - **One card per audiobook** – every RFID card is assigned to an audiobook folder.
 - **Resume** – removing the card pauses and saves the position; placing it again resumes with a short
   rewind (configurable). Finished audiobooks start from the beginning.
-- **Buttons** – freely configurable GPIO buttons with a click and a long-press action
-  (e.g. ±30 s, play/pause, next/previous track, restart audiobook).
+- **Buttons (optional)** – any number of GPIO buttons, or none at all: a box with only cards and the rotary
+  encoder works as well. Each button has a click and a long-press action (e.g. ±30 s, play/pause,
+  next/previous track, restart audiobook), debounced in software.
 - **Rotary encoder** for the volume, with configurable minimum, maximum and step size.
+- **Audio output** – selectable output device (e.g. USB soundbar); the hardware volume of the sound card is
+  set to 100 % automatically, so the volume is only controlled by StoryBox.
 - **Mobile-friendly web UI** (Blazor Server + MudBlazor, dark mode, installable as PWA),
   available in **English and German** (*Settings* → *Language*, applies to all devices)
   - player with progress, controls and volume
   - assign cards to audiobooks (the last scanned card is shown live)
   - create, rename, reset and delete audiobooks, **upload MP3 files** with progress
   - hardware configuration (pins, button actions, audio output device) with a live input test
-  - settings
+  - settings: language, app name (shown in the app bar and on the home screen), volume limits, resume
+    rewind; restart StoryBox from the web UI
 - **Robust** – commands from all inputs go through one ordered queue; a failing hardware component
   does not stop the others; the position is saved periodically and on shutdown.
 
@@ -34,13 +38,14 @@ position is saved. Place it again and the story continues where it stopped. Insp
 | Raspberry Pi 4 | Raspberry Pi OS Lite (64 bit) |
 | MFRC522 RFID reader | 13.56 MHz, SPI |
 | USB audio adapter / USB speaker | the Pi 4's 3.5 mm jack also works |
-| 2+ push buttons | connected to GND, internal pull-ups are used |
+| Push buttons (optional) | any number or none; connected to GND, internal pull-ups are used |
 | Rotary encoder (e.g. KY-040) | optional push button can be used as an additional button |
 | RFID cards / tags | ISO 14443A (MIFARE) |
 
 ### Default wiring
 
-All pins can be changed in the web UI (*Hardware*), except the SPI pins of the RFID reader.
+All pins can be changed in the web UI (*Hardware*), except the SPI pins of the RFID reader. Buttons can be
+added or removed there as well.
 
 | Device | Signal | GPIO (BCM) | Header pin |
 |---|---|---|---|
@@ -56,81 +61,22 @@ All pins can be changed in the web UI (*Hardware*), except the SPI pins of the R
 | | DT (B) | GPIO27 | 13 |
 | | + / GND | 3.3 V / – | 17 / 9 |
 
-Buttons connect the GPIO to GND. If the encoder turns the wrong way, use *Swap A/B* on the *Hardware* page and save.
-
-## Architecture
-
-```
-StoryBox.Core       Domain model, command queue, playback state machine, settings, services
-StoryBox.Data       SQLite via Dapper, embedded SQL migrations (PRAGMA user_version)
-StoryBox.Playback   LibVLCSharp player (+ simulated player for development)
-StoryBox.Hardware   MFRC522, GPIO buttons, rotary encoder (+ fakes for development)
-StoryBox.NET        ASP.NET Core host, Blazor Server web UI, upload endpoint
-StoryBox.Tests      xUnit tests
-```
-
-- All inputs (RFID, buttons, encoder, web UI, player events) are translated into commands and written
-  into a `Channel<T>`. A single consumer processes them in order, so there are no race conditions in
-  the playback logic.
-- Audiobooks are folders below the library path; every folder contains the MP3 files of one
-  audiobook (sorted naturally, e.g. `2.mp3` before `10.mp3`). The position is stored per audiobook
-  as file name + offset.
-- Settings are stored as key-value pairs; new settings only need a definition in code.
-
-## Development
-
-Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download). No Raspberry Pi is needed –
-RFID reader, buttons and encoder are simulated.
-
-```bash
-dotnet run --project StoryBox.NET --launch-profile http
-```
-
-Open <http://localhost:5206>. In the development environment the hardware is simulated; the simulator
-is shown at the bottom of the *Hardware* page (place/remove a card, press buttons, turn the encoder).
-Audiobooks are stored in `StoryBox.NET/data/audiobooks`, the database in `StoryBox.NET/data`.
-
-In Rider / Visual Studio use the launch profile **`http`** (it sets `ASPNETCORE_ENVIRONMENT=Development`).
-
-By default the development environment also uses a simulated player. To hear real audio on Windows
-(libvlc is included for Windows builds), set `Playback:Simulate` to `false`, e.g. via the environment
-variable `Playback__Simulate=false`.
-
-Run the tests:
-
-```bash
-dotnet test
-```
-
-## Configuration
-
-`appsettings.json` / `appsettings.{Environment}.json` or environment variables (`Section__Key`):
-
-| Key | Default | Description |
-|---|---|---|
-| `Database:Path` | `data/storybox.db` | SQLite file (relative to the application folder) |
-| `Library:Path` | `data/audiobooks` | Folder with one sub folder per audiobook |
-| `Library:MaxUploadMb` | `1024` | Maximum size of an uploaded file |
-| `Playback:Simulate` | `false` | Use the simulated player instead of VLC |
-| `Playback:AudioOutput` | – | VLC audio output module, e.g. `alsa` |
-| `Playback:AudioDevice` | – | ALSA device used at startup, e.g. `plughw:CARD=Device,DEV=0` |
-| `Playback:ExtraVlcOptions` | – | Additional libvlc options |
-| `Playback:VlcLog` | `false` | Forward libvlc errors to the log (crashes on Linux ARM64, Windows only) |
-| `Hardware:UseFakes` | `false` | Use simulated hardware |
-
-Everything else (volume limits, resume rewind, pins, button actions, audio output device) is configured
-in the web UI and stored in the database.
+Buttons connect the GPIO to GND. If the encoder turns the wrong way, use *Swap A/B* on the *Hardware* page
+and save.
 
 ## Deployment on the Raspberry Pi
-
-> Verified on a Raspberry Pi 4 with Raspberry Pi OS Lite (64-bit, Debian 13) – see the
-> [hardware test checklist](docs/hardware-test.md).
 
 ### 1. Prepare the SD card
 
 Use the [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to write
 **Raspberry Pi OS Lite (64-bit)**. In the Imager settings set a hostname (e.g. `storybox` – any name
 works, the web UI is then available at `http://<hostname>.local`), a user, your WLAN and enable SSH.
+
+Then bring the system up to date:
+
+```bash
+sudo apt update && sudo apt full-upgrade -y && sudo reboot
+```
 
 ### 2. Install
 
@@ -169,10 +115,14 @@ Options (`... | sudo bash -s -- <options>` or `sudo bash install.sh <options>`):
 ### 3. Set up
 
 1. Open `http://<hostname>.local` (or the IP address shown by the script).
-2. *Hardware* → *Audio output*: select the USB audio device.
-3. Set the ALSA level of the USB device to 100 % once, so the volume is only controlled by StoryBox:
-   `alsamixer` (F6 → select the device).
-4. *Audiobooks* → *New*, upload MP3 files, then place a card and assign it under *Cards*.
+2. *Settings* → *General*: choose the language and, if you like, the app name.
+3. *Hardware* → *Audio output*: select the USB audio device – recommended is the entry
+   *"…, Hardware device with all software conversions"* (`plughw`). Apply and restart StoryBox
+   (*Settings* → *General* → *Restart StoryBox*); a changed output device takes effect after a restart.
+   The hardware volume of the sound card is set to 100 % automatically.
+4. *Hardware*: check that RFID, rotary encoder and buttons are green; adjust pins and button actions if
+   needed (the live test shows every press).
+5. *Audiobooks* → *New*, upload MP3 files, then place a card and assign it under *Cards*.
 
 ### Update
 
@@ -182,19 +132,69 @@ leaves all data untouched.
 ### Troubleshooting
 
 ```bash
-systemctl status storybox     # service state
+systemctl status storybox     # service state and memory usage
 journalctl -u storybox -f     # live log
 aplay -L                      # ALSA devices
 ls /dev/spidev0.0             # SPI enabled?
+pinctrl get 5,6               # level and pull of the button pins (ip pu | hi = released)
 ```
+
+If the volume is still too low, check the level of the sound card with `alsamixer` (F6 → select the
+device) and save it with `sudo alsactl store`.
 
 `.local` names work on Windows, macOS, iOS and most Linux systems; on some Android devices use the
 IP address instead.
 
+## Architecture
+
+```
+StoryBox.Core       Domain model, command queue, playback state machine, settings, services
+StoryBox.Data       SQLite via Dapper, embedded SQL migrations (PRAGMA user_version)
+StoryBox.Playback   LibVLCSharp player, ALSA mixer (+ simulated player for development)
+StoryBox.Hardware   MFRC522, GPIO buttons, rotary encoder (+ fakes for development)
+StoryBox.NET        ASP.NET Core host, Blazor Server web UI, upload endpoint
+StoryBox.Tests      xUnit tests
+```
+
+- All inputs (RFID, buttons, encoder, web UI, player events) are translated into commands and written
+  into a `Channel<T>`. A single consumer processes them in order, so there are no race conditions in
+  the playback logic.
+- Audiobooks are folders below the library path; every folder contains the MP3 files of one
+  audiobook (sorted naturally, e.g. `2.mp3` before `10.mp3`). The position is stored per audiobook
+  as file name + offset.
+- Settings are stored as key-value pairs; new settings only need a definition in code.
+- Texts are in resource files (`*.resx`, English and German).
+
+## Development
+
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download). No Raspberry Pi is needed –
+RFID reader, buttons and encoder are simulated.
+
+```bash
+dotnet run --project StoryBox.NET --launch-profile http
+```
+
+Open <http://localhost:5206>. In the development environment the hardware is simulated; the simulator
+is shown at the bottom of the *Hardware* page (place/remove a card, press buttons, turn the encoder).
+Audiobooks are stored in `StoryBox.NET/data/audiobooks`, the database in `StoryBox.NET/data`.
+
+In Rider / Visual Studio use the launch profile **`http`** (it sets `ASPNETCORE_ENVIRONMENT=Development`).
+
+By default the development environment also uses a simulated player. To hear real audio on Windows
+(libvlc is included for Windows builds), set `Playback:Simulate` to `false`, e.g. via the environment
+variable `Playback__Simulate=false`.
+
+Run the tests:
+
+```bash
+dotnet test
+```
+
 ### Remote debugging with Rider
 
 `deploy/debug.ps1` builds a debug version for linux-arm64, copies it to the Pi via SSH and runs it in the
-foreground with the production data. The service is stopped meanwhile and started again after `Ctrl+C`.
+foreground with the production data and debug logging. The service is stopped meanwhile and started again
+after `Ctrl+C`.
 
 ```powershell
 ./deploy/debug.ps1 -HostName <hostname>.local -User <ssh-user>     # -SkipBuild reuses the last build
@@ -213,6 +213,25 @@ dotnet publish StoryBox.NET -p:PublishProfile=linux-arm64
 
 The output is written to `StoryBox.NET/bin/publish/linux-arm64` (same settings as the release
 workflow: self-contained, ReadyToRun, linux-arm64).
+
+## Configuration
+
+`appsettings.json` / `appsettings.{Environment}.json` or environment variables (`Section__Key`):
+
+| Key | Default | Description |
+|---|---|---|
+| `Database:Path` | `data/storybox.db` | SQLite file (relative to the application folder) |
+| `Library:Path` | `data/audiobooks` | Folder with one sub folder per audiobook |
+| `Library:MaxUploadMb` | `1024` | Maximum size of an uploaded file |
+| `Playback:Simulate` | `false` | Use the simulated player instead of VLC |
+| `Playback:AudioOutput` | – | VLC audio output module, e.g. `alsa` |
+| `Playback:AudioDevice` | – | ALSA device used until one is selected in the web UI, e.g. `plughw:CARD=Device,DEV=0` |
+| `Playback:ExtraVlcOptions` | – | Additional libvlc options |
+| `Playback:VlcLog` | `false` | Forward libvlc errors to the log (crashes on Linux ARM64, Windows only) |
+| `Hardware:UseFakes` | `false` | Use simulated hardware |
+
+Everything else (language, app name, volume limits, resume rewind, pins, button actions, audio output
+device) is configured in the web UI and stored in the database.
 
 ## Releases
 
