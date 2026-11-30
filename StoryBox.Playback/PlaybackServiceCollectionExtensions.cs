@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StoryBox.Core.Playback;
 using StoryBox.Playback.Alsa;
+using StoryBox.Playback.Jingle;
 using StoryBox.Playback.Simulation;
 using StoryBox.Playback.Vlc;
 
@@ -39,6 +40,7 @@ public static class PlaybackServiceCollectionExtensions
 
         services.AddSingleton<AlsaMixer>();
         services.AddHostedService<AlsaVolumeService>();
+        services.AddHostedService<StartupJingleService>();
 
         return services;
     }

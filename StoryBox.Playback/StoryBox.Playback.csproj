@@ -10,6 +10,11 @@
     <InternalsVisibleTo Include="StoryBox.Tests" />
   </ItemGroup>
 
+  <!-- Startup jingle (generated with ElevenLabs Sound Effects via fal), copied next to the application. -->
+  <ItemGroup>
+    <None Include="Jingle\startup-jingle.mp3" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\StoryBox.Core\StoryBox.Core.csproj" />
   </ItemGroup>

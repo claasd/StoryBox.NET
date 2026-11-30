@@ -37,6 +37,10 @@ public static class StoryBoxSettings
     public static readonly IntSetting SavePositionIntervalSeconds = new(
         "playback.savePositionIntervalSeconds", SettingCategory.Playback, Default: 30, Min: 5, Max: 600, Unit: "s");
 
+    /// <summary>Play a short jingle when the box is ready; cards are read afterwards.</summary>
+    public static readonly BoolSetting StartupJingle = new(
+        "playback.startupJingle", SettingCategory.Playback, Default: true);
+
     // --- Hardware (edited on the hardware page) ---
 
     public static readonly IntSetting EncoderPinA = new(
@@ -63,7 +67,7 @@ public static class StoryBoxSettings
     [
         Language, AppTitle,
         DefaultVolume, MinVolume, MaxVolume, VolumeStep,
-        ResumeRewindSeconds, SavePositionIntervalSeconds,
+        ResumeRewindSeconds, SavePositionIntervalSeconds, StartupJingle,
         EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice, HardwareVolumeFull,
     ];
 

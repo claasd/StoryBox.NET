@@ -255,4 +255,10 @@
   <data name="Setting.audio.hardwareVolumeFull" xml:space="preserve">
     <value>Hardware-Lautstärke der Soundkarte auf 100 % setzen</value>
   </data>
+  <data name="Setting.playback.startupJingle" xml:space="preserve">
+    <value>Start-Jingle</value>
+  </data>
+  <data name="Setting.playback.startupJingle.Description" xml:space="preserve">
+    <value>Kurzer Klang, wenn die Box bereit ist; Karten werden erst danach gelesen.</value>
+  </data>
 </root>

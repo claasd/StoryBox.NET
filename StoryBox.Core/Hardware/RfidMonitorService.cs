@@ -10,6 +10,7 @@ namespace StoryBox.Core.Hardware;
 internal sealed class RfidMonitorService(
     IRfidReader reader,
     ICommandQueue queue,
+    StartupGate startupGate,
     TimeProvider timeProvider,
     ILogger<RfidMonitorService> logger) : BackgroundService
 {
@@ -18,6 +19,9 @@ internal sealed class RfidMonitorService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Cards are read once the box is ready (after the startup jingle).
+        await startupGate.WaitAsync(stoppingToken);
+
         var tracker = new RfidPresenceTracker(RemovalThreshold);
         var readFailing = false;
         using var timer = new PeriodicTimer(PollInterval, timeProvider);

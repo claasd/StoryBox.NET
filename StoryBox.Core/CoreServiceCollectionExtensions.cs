@@ -29,6 +29,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<CardService>();
 
         services.AddSingleton<ICommandQueue, CommandQueue>();
+        services.AddSingleton<StartupGate>();
 
         services.AddSingleton<SettingsService>();
         services.AddSingleton<ISettingsService>(sp => sp.GetRequiredService<SettingsService>());
