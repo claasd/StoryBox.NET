@@ -187,10 +187,10 @@
     <value>Standard</value>
   </data>
   <data name="Hw.DeviceApplied" xml:space="preserve">
-    <value>Ausgabegerät übernommen</value>
+    <value>Ausgabegerät gespeichert – wirksam nach einem Neustart</value>
   </data>
   <data name="Hw.DeviceHint" xml:space="preserve">
-    <value>Wird sofort übernommen, spätestens beim nächsten Abspielen. „Standard“ wirkt erst nach einem Neustart.</value>
+    <value>Wirksam nach einem Neustart (Einstellungen → Allgemein → StoryBox neu starten).</value>
   </data>
   <data name="Hw.DeviceNotFound" xml:space="preserve">
     <value>{0} (nicht gefunden)</value>
@@ -473,5 +473,17 @@
   </data>
   <data name="Hw.SwapPins" xml:space="preserve">
     <value>A/B tauschen</value>
+  </data>
+  <data name="Restart.Button" xml:space="preserve">
+    <value>StoryBox neu starten</value>
+  </data>
+  <data name="Restart.Confirm" xml:space="preserve">
+    <value>Die Wiedergabe wird für einige Sekunden unterbrochen. Die Seite verbindet sich automatisch neu.</value>
+  </data>
+  <data name="Restart.Started" xml:space="preserve">
+    <value>StoryBox wird neu gestartet …</value>
+  </data>
+  <data name="Restart.Unavailable" xml:space="preserve">
+    <value>Nur im Dienstbetrieb verfügbar.</value>
   </data>
 </root>

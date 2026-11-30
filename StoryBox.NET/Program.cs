@@ -4,6 +4,7 @@ using StoryBox.Data;
 using StoryBox.Hardware;
 using StoryBox.NET.Api;
 using StoryBox.NET.Components;
+using StoryBox.NET.Hosting;
 using StoryBox.NET.Localization;
 using StoryBox.Playback;
 
@@ -24,6 +25,7 @@ builder.Services.AddMudServices(config =>
     config.SnackbarConfiguration.VisibleStateDuration = 3000;
 });
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.AddSingleton<AppRestartService>();
 
 builder.Services
     .AddStoryBoxCore(builder.Configuration)

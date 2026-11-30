@@ -187,10 +187,10 @@
     <value>Default</value>
   </data>
   <data name="Hw.DeviceApplied" xml:space="preserve">
-    <value>Output device applied</value>
+    <value>Output device saved – takes effect after a restart</value>
   </data>
   <data name="Hw.DeviceHint" xml:space="preserve">
-    <value>Applied immediately, at the latest with the next playback. "Default" only takes effect after a restart.</value>
+    <value>Takes effect after a restart (Settings → General → Restart StoryBox).</value>
   </data>
   <data name="Hw.DeviceNotFound" xml:space="preserve">
     <value>{0} (not found)</value>
@@ -473,5 +473,17 @@
   </data>
   <data name="Hw.SwapPins" xml:space="preserve">
     <value>Swap A/B</value>
+  </data>
+  <data name="Restart.Button" xml:space="preserve">
+    <value>Restart StoryBox</value>
+  </data>
+  <data name="Restart.Confirm" xml:space="preserve">
+    <value>Playback is interrupted for a few seconds. The page reconnects automatically.</value>
+  </data>
+  <data name="Restart.Started" xml:space="preserve">
+    <value>StoryBox is restarting …</value>
+  </data>
+  <data name="Restart.Unavailable" xml:space="preserve">
+    <value>Only available when running as service.</value>
   </data>
 </root>

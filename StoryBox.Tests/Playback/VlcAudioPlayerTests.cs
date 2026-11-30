@@ -186,6 +186,28 @@ public sealed class VlcAudioPlayerTests : IDisposable
         Assert.False(_player.IsPlaying);
     }
 
+    [Fact]
+    public async Task OutputDevice_IsPassedOnlyOnChange()
+    {
+        _player.SetOutputDevice("plughw:CARD=Bar,DEV=0");
+        Assert.Equal(["plughw:CARD=Bar,DEV=0"], _engine.DeviceCalls);
+
+        for (var track = 0; track < 3; track++)
+        {
+            await OpenAsync();
+            _player.Play();
+            _engine.Raise(VlcEvent.Playing);
+        }
+
+        _player.SetOutputDevice("plughw:CARD=Bar,DEV=0"); // e.g. after another settings change
+        Assert.Equal(["plughw:CARD=Bar,DEV=0"], _engine.DeviceCalls);
+        Assert.Equal(3, _engine.Starts.Count);
+
+        _player.SetOutputDevice("plughw:CARD=Other,DEV=0"); // real change: passed on, no restart of playback
+        Assert.Equal(["plughw:CARD=Bar,DEV=0", "plughw:CARD=Other,DEV=0"], _engine.DeviceCalls);
+        Assert.Equal(3, _engine.Starts.Count);
+    }
+
     public void Dispose() => _player.Dispose();
 
     private sealed class FakeVlcEngine : IVlcEngine
@@ -215,9 +237,9 @@ public sealed class VlcAudioPlayerTests : IDisposable
 
         public IReadOnlyList<StoryBox.Core.Playback.AudioDevice> GetOutputDevices() => [];
 
-        public void SetOutputDevice(string deviceId)
-        {
-        }
+        public List<string> DeviceCalls { get; } = [];
+
+        public void SetOutputDevice(string deviceId) => DeviceCalls.Add(deviceId);
 
         public void Raise(VlcEvent vlcEvent) => EventRaised?.Invoke(this, vlcEvent);
 

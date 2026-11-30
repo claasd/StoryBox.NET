@@ -4,6 +4,8 @@
 @inject ISettingsService SettingsService
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
+@inject StoryBox.NET.Hosting.AppRestartService RestartService
+@inject IDialogService Dialogs
 
 <AppPageTitle Key="Settings.Title" />
 
@@ -49,6 +51,20 @@
                         break;
                 }
             }
+
+            @if (group.Key == SettingCategory.General)
+            {
+                <div>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Filled.RestartAlt"
+                               Disabled="!RestartService.IsAvailable || _restarting" OnClick="Restart">
+                        @L["Restart.Button"]
+                    </MudButton>
+                    @if (!RestartService.IsAvailable)
+                    {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary" Style="display: block">@L["Restart.Unavailable"]</MudText>
+                    }
+                </div>
+            }
         </MudStack>
     </MudPaper>
 }
@@ -72,6 +88,19 @@
     private IReadOnlyDictionary<string, string> _fieldErrors = new Dictionary<string, string>();
     private IReadOnlyList<string> _generalErrors = [];
     private bool _saving;
+    private bool _restarting;
+
+    private async Task Restart()
+    {
+        if (!await Dialogs.ConfirmAsync(L, L["Restart.Button"], L["Restart.Confirm"], L["Restart.Button"]))
+        {
+            return;
+        }
+
+        _restarting = true;
+        Snackbar.Add(L["Restart.Started"], Severity.Info);
+        RestartService.Restart();
+    }
 
     protected override void OnInitialized() => Load();
 

@@ -37,7 +37,7 @@ internal sealed class VlcAudioPlayer : IAudioPlayer, IAudioDeviceProvider, IDisp
     /// <summary>Started, but VLC has not reported "playing" yet; its time is not valid yet.</summary>
     private bool _awaitingStart;
     private int _volume;
-    private volatile string? _outputDevice;
+    private string? _outputDevice;
     private int _disposed;
 
     public VlcAudioPlayer(IVlcEngine engine, ILogger<VlcAudioPlayer> logger)
@@ -189,11 +189,21 @@ internal sealed class VlcAudioPlayer : IAudioPlayer, IAudioDeviceProvider, IDisp
         }
     }
 
+    /// <summary>
+    /// Passes a changed device to the engine (only on change; <c>null</c> = default takes effect after a restart).
+    /// Under ALSA the engine uses it when libvlc is created, i.e. a later change takes effect after a restart.
+    /// </summary>
     public void SetOutputDevice(string? deviceId)
     {
-        _outputDevice = deviceId;
-        if (deviceId is not null)
+        lock (_gate)
         {
+            if (deviceId is null || deviceId == _outputDevice)
+            {
+                return;
+            }
+
+            _logger.LogInformation("Audio output device {Device}", deviceId);
+            _outputDevice = deviceId;
             _engine.SetOutputDevice(deviceId);
         }
     }
@@ -227,12 +237,7 @@ internal sealed class VlcAudioPlayer : IAudioPlayer, IAudioDeviceProvider, IDisp
                         _engine.SetPause(true);
                     }
 
-                    // Some outputs only accept the device once playback runs; the switch may reset the volume.
-                    if (_outputDevice is { } device)
-                    {
-                        _engine.SetOutputDevice(device);
-                    }
-
+                    // A new audio output (track change, new libvlc instance) may have reset the volume.
                     _engine.Volume = Volatile.Read(ref _volume);
                     return;
 

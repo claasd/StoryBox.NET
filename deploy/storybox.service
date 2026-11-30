@@ -27,6 +27,9 @@ CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 
 Restart=on-failure
 RestartSec=5
+# Exit code 3 = restart requested from the web UI: restarted (after RestartSec), not counted as failure.
+SuccessExitStatus=3
+RestartForceExitStatus=3
 # Time to save the playback position on stop.
 TimeoutStopSec=30
 

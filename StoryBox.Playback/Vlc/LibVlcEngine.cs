@@ -10,68 +10,89 @@ namespace StoryBox.Playback.Vlc;
 /// <see cref="IVlcEngine"/> on top of LibVLCSharp. Rule: never call into libvlc from a libvlc event
 /// callback (deadlock); callbacks only capture the event and dispatch it.
 /// </summary>
+/// <remarks>
+/// ALSA output device: VLC recreates its audio output for every new media and forgets a device that was set at
+/// runtime (sound goes to the default device after a track change). Therefore the device is passed as libvlc
+/// option (<c>--alsa-audio-device</c>). The libvlc instance is created lazily on first use – after the settings
+/// (and with them the device) are known – and never recreated: releasing a libvlc instance can hang on the
+/// Raspberry Pi. A later device change therefore takes effect after a restart.
+/// </remarks>
 internal sealed class LibVlcEngine : IVlcEngine
 {
     private static readonly int ProbeTimeoutMs = 5000;
 
     private readonly ILogger<LibVlcEngine> _logger;
+    private readonly PlaybackOptions _options;
     private readonly string? _audioOutput;
-    private readonly LibVLC _libVlc;
-    private readonly MediaPlayer _player;
-    private readonly bool _logEnabled;
+    private readonly bool _isAlsa;
     private readonly Lock _dispatchGate = new();
     private Task _dispatchChain = Task.CompletedTask;
+    private LibVLC? _libVlc;
+    private MediaPlayer? _player;
+    private int _volume = -1;
     private Media? _media;
     private (string Path, Media Media)? _probed;
     private long _mediaToken;
 
+    /// <summary>Requested output device; <c>null</c> = default.</summary>
+    private string? _device;
+
+    /// <summary>Device the libvlc instance was created with (ALSA).</summary>
+    private string? _instanceDevice;
+
     public LibVlcEngine(IOptions<PlaybackOptions> options, ILogger<LibVlcEngine> logger)
     {
         _logger = logger;
-        _audioOutput = string.IsNullOrWhiteSpace(options.Value.AudioOutput) ? null : options.Value.AudioOutput.Trim();
-        var vlcOptions = BuildOptions(options.Value, logger);
-        logger.LogInformation("Initializing libvlc ({Options})", string.Join(' ', vlcOptions));
+        _options = options.Value;
+        _audioOutput = string.IsNullOrWhiteSpace(_options.AudioOutput) ? null : _options.AudioOutput.Trim();
+        _isAlsa = string.Equals(_audioOutput, "alsa", StringComparison.OrdinalIgnoreCase);
+        _device = string.IsNullOrWhiteSpace(_options.AudioDevice) ? null : _options.AudioDevice.Trim();
+
+        if (_device is not null && !_isAlsa)
+        {
+            logger.LogWarning("Playback:AudioDevice is only supported with Playback:AudioOutput = alsa; ignored");
+            _device = null;
+        }
 
         try
         {
             LibVLCSharp.Shared.Core.Initialize();
-            _libVlc = new LibVLC(vlcOptions);
         }
         catch (Exception ex) when (ex is VLCException or DllNotFoundException or TypeInitializationException)
         {
-            throw new InvalidOperationException(
-                "libvlc could not be loaded. On Raspberry Pi OS install it with " +
-                "'sudo apt install libvlc-dev vlc-plugin-base'.", ex);
+            throw LibVlcMissing(ex);
         }
-
-        // The log callback marshals C varargs; on Linux ARM64 (Raspberry Pi) this crashes the process natively
-        // (SIGSEGV on startup). Therefore it is opt-in.
-        _logEnabled = options.Value.VlcLog;
-        if (_logEnabled)
-        {
-            _libVlc.Log += OnVlcLog;
-        }
-
-        _player = new MediaPlayer(_libVlc);
-        logger.LogInformation("libvlc {Version} initialized ({Options})", _libVlc.Version, string.Join(' ', vlcOptions));
     }
 
     public event EventHandler<VlcEvent>? EventRaised;
 
     public long TimeMs
     {
-        get => _player.Time;
-        set => _player.Time = value;
+        get => _player?.Time ?? -1;
+        set
+        {
+            if (_player is not null)
+            {
+                _player.Time = value;
+            }
+        }
     }
 
     public int Volume
     {
-        set => _player.Volume = value;
+        set
+        {
+            _volume = value;
+            if (_player is not null)
+            {
+                _player.Volume = value;
+            }
+        }
     }
 
     public async Task<TimeSpan> ProbeDurationAsync(string path, CancellationToken cancellationToken)
     {
-        var media = new Media(_libVlc, path, FromType.FromPath);
+        var media = new Media(EnsureInstance().LibVlc, path, FromType.FromPath);
         MediaParsedStatus status;
         try
         {
@@ -103,6 +124,8 @@ internal sealed class LibVlcEngine : IVlcEngine
 
     public void Start(string path, TimeSpan startTime)
     {
+        var (libVlc, player) = EnsureInstance();
+
         Media media;
         if (_probed is { } probed && probed.Path == path)
         {
@@ -111,7 +134,7 @@ internal sealed class LibVlcEngine : IVlcEngine
         }
         else
         {
-            media = new Media(_libVlc, path, FromType.FromPath);
+            media = new Media(libVlc, path, FromType.FromPath);
         }
 
         if (startTime > TimeSpan.Zero)
@@ -124,26 +147,28 @@ internal sealed class LibVlcEngine : IVlcEngine
 
         var previous = _media;
         _media = media;
-        _player.Media = media;
+        player.Media = media;
         previous?.Dispose();
 
-        if (!_player.Play())
+        if (!player.Play())
         {
             _logger.LogWarning("libvlc refused to play {Path}", path);
             Dispatch(token, VlcEvent.Error);
         }
     }
 
-    public void SetPause(bool pause) => _player.SetPause(pause);
+    public void SetPause(bool pause) => _player?.SetPause(pause);
 
     public IReadOnlyList<AudioDevice> GetOutputDevices()
     {
+        var (libVlc, player) = EnsureInstance();
+
         // The player only enumerates devices once an output exists; otherwise ask the output module directly.
-        var devices = _player.AudioOutputDeviceEnum;
+        var devices = player.AudioOutputDeviceEnum;
         if (devices.Length == 0)
         {
             var module = _audioOutput ?? (OperatingSystem.IsWindows() ? "mmdevice" : "alsa");
-            devices = _libVlc.AudioOutputDevices(module);
+            devices = libVlc.AudioOutputDevices(module);
         }
 
         return
@@ -155,32 +180,87 @@ internal sealed class LibVlcEngine : IVlcEngine
         ];
     }
 
-    public void SetOutputDevice(string deviceId) => _player.SetOutputDevice(deviceId);
+    /// <summary>
+    /// ALSA: used when the libvlc instance is created; a change after that takes effect after a restart.
+    /// Other outputs (Windows): applied at runtime.
+    /// </summary>
+    public void SetOutputDevice(string deviceId)
+    {
+        _device = deviceId;
+        if (_player is null)
+        {
+            return;
+        }
+
+        if (!_isAlsa)
+        {
+            _player.SetOutputDevice(deviceId);
+        }
+        else if (deviceId != _instanceDevice)
+        {
+            _logger.LogInformation("Audio output device {Device} takes effect after a restart", deviceId);
+        }
+    }
 
     public void Stop()
     {
         Interlocked.Increment(ref _mediaToken);
-        _player.Stop();
+        _player?.Stop();
         _media?.Dispose();
         _media = null;
     }
 
-    public void Dispose()
+    /// <summary>
+    /// Only stops playback. The libvlc instance is intentionally not released: releasing it can hang on the
+    /// Raspberry Pi, which blocked the shutdown. Dispose is only called when the process ends anyway.
+    /// </summary>
+    public void Dispose() => Stop();
+
+    private (LibVLC LibVlc, MediaPlayer Player) EnsureInstance()
     {
-        Stop();
-        _probed?.Media.Dispose();
-        _probed = null;
-        _player.Dispose();
-        if (_logEnabled)
+        if (_libVlc is null || _player is null)
         {
-            _libVlc.Log -= OnVlcLog;
+            (_libVlc, _player) = CreateInstance();
+            if (_volume >= 0)
+            {
+                _player.Volume = _volume;
+            }
         }
 
-        _libVlc.Dispose();
+        return (_libVlc, _player);
+    }
+
+    private (LibVLC LibVlc, MediaPlayer Player) CreateInstance()
+    {
+        var vlcOptions = BuildOptions();
+        _logger.LogInformation("Initializing libvlc ({Options})", string.Join(' ', vlcOptions));
+
+        LibVLC libVlc;
+        try
+        {
+            libVlc = new LibVLC(vlcOptions);
+        }
+        catch (Exception ex) when (ex is VLCException or DllNotFoundException or TypeInitializationException)
+        {
+            throw LibVlcMissing(ex);
+        }
+
+        // The log callback marshals C varargs; on Linux ARM64 (Raspberry Pi) this crashes the process natively
+        // (SIGSEGV on startup). Therefore it is opt-in.
+        if (_options.VlcLog)
+        {
+            libVlc.Log += OnVlcLog;
+        }
+
+        var player = new MediaPlayer(libVlc);
+        _instanceDevice = _device;
+        _logger.LogInformation("libvlc {Version} initialized", libVlc.Version);
+        return (libVlc, player);
     }
 
     private void OnMediaStateChanged(long token, VLCState state)
     {
+        _logger.LogDebug("VLC state {State} (media {Token})", state, token);
         var vlcEvent = state switch
         {
             VLCState.Playing => VlcEvent.Playing,
@@ -231,28 +311,25 @@ internal sealed class LibVlcEngine : IVlcEngine
         }
     }
 
-    private static string[] BuildOptions(PlaybackOptions options, ILogger logger)
+    private string[] BuildOptions()
     {
         var result = new List<string> { "--no-video", "--quiet" };
 
-        if (!string.IsNullOrWhiteSpace(options.AudioOutput))
+        if (_audioOutput is not null)
         {
-            result.Add("--aout=" + options.AudioOutput.Trim());
+            result.Add("--aout=" + _audioOutput);
         }
 
-        if (!string.IsNullOrWhiteSpace(options.AudioDevice))
+        if (_isAlsa && _device is not null)
         {
-            if (string.Equals(options.AudioOutput?.Trim(), "alsa", StringComparison.OrdinalIgnoreCase))
-            {
-                result.Add("--alsa-audio-device=" + options.AudioDevice.Trim());
-            }
-            else
-            {
-                logger.LogWarning("Playback:AudioDevice is only supported with Playback:AudioOutput = alsa; ignored");
-            }
+            result.Add("--alsa-audio-device=" + _device);
         }
 
-        result.AddRange(options.ExtraVlcOptions.Where(o => !string.IsNullOrWhiteSpace(o)));
+        result.AddRange(_options.ExtraVlcOptions.Where(o => !string.IsNullOrWhiteSpace(o)));
         return [.. result];
     }
+
+    private static InvalidOperationException LibVlcMissing(Exception inner) =>
+        new("libvlc could not be loaded. On Raspberry Pi OS install it with " +
+            "'sudo apt install libvlc-dev vlc-plugin-base'.", inner);
 }
