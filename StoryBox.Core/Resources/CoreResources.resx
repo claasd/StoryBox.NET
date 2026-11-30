@@ -255,10 +255,40 @@
   <data name="Setting.audio.hardwareVolumeFull" xml:space="preserve">
     <value>Set hardware volume of the sound card to 100 %</value>
   </data>
-  <data name="Setting.playback.startupJingle" xml:space="preserve">
+  <data name="Setting.playback.jingle" xml:space="preserve">
     <value>Startup jingle</value>
   </data>
-  <data name="Setting.playback.startupJingle.Description" xml:space="preserve">
-    <value>Short sound when the box is ready; cards are read afterwards.</value>
+  <data name="Setting.playback.jingle.Description" xml:space="preserve">
+    <value>Played when the box is ready; cards are read afterwards.</value>
+  </data>
+  <data name="Setting.playback.jingle.off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Setting.playback.jingle.1" xml:space="preserve">
+    <value>Jingle 1 – modern synth (default)</value>
+  </data>
+  <data name="Setting.playback.jingle.2" xml:space="preserve">
+    <value>Jingle 2 – modern synth, full</value>
+  </data>
+  <data name="Setting.playback.jingle.3" xml:space="preserve">
+    <value>Jingle 3 – modern synth, short</value>
+  </data>
+  <data name="Setting.playback.jingle.4" xml:space="preserve">
+    <value>Jingle 4 – glockenspiel</value>
+  </data>
+  <data name="Setting.playback.jingle.5" xml:space="preserve">
+    <value>Jingle 5 – marimba</value>
+  </data>
+  <data name="Setting.playback.jingle.6" xml:space="preserve">
+    <value>Jingle 6 – kalimba</value>
+  </data>
+  <data name="Setting.playback.jingle.7" xml:space="preserve">
+    <value>Jingle 7 – music box</value>
+  </data>
+  <data name="Setting.playback.jingle.8" xml:space="preserve">
+    <value>Jingle 8 – 8-bit</value>
+  </data>
+  <data name="Setting.playback.jingle.9" xml:space="preserve">
+    <value>Jingle 9 – harp and strings</value>
   </data>
 </root>

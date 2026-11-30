@@ -37,9 +37,12 @@ public static class StoryBoxSettings
     public static readonly IntSetting SavePositionIntervalSeconds = new(
         "playback.savePositionIntervalSeconds", SettingCategory.Playback, Default: 30, Min: 5, Max: 600, Unit: "s");
 
-    /// <summary>Play a short jingle when the box is ready; cards are read afterwards.</summary>
-    public static readonly BoolSetting StartupJingle = new(
-        "playback.startupJingle", SettingCategory.Playback, Default: true);
+    /// <summary>
+    /// Jingle played when the box is ready (cards are read afterwards): "1".."9" = Jingle/jingle-N.mp3, "off" = none.
+    /// </summary>
+    public static readonly ChoiceSetting StartupJingle = new(
+        "playback.jingle", SettingCategory.Playback, Default: "1",
+        Options: ["off", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
 
     // --- Hardware (edited on the hardware page) ---
 

@@ -28,8 +28,8 @@ position is saved. Place it again and the story continues where it stopped. Insp
   - hardware configuration (pins, button actions, audio output device) with a live input test
   - settings: language, app name (shown in the app bar and on the home screen), volume limits, resume
     rewind; restart StoryBox from the web UI
-- **Startup jingle** – a short sound when the box is ready; cards are read only afterwards
-  (can be switched off in *Settings* → *Playback*).
+- **Startup jingle** – a short sound when the box is ready, cards are read only afterwards; choose one of
+  nine jingles or switch it off in *Settings* → *Playback*.
 - **Robust** – commands from all inputs go through one ordered queue; a failing hardware component
   does not stop the others; the position is saved periodically and on shutdown.
 

@@ -486,4 +486,7 @@
   <data name="Restart.Unavailable" xml:space="preserve">
     <value>Nur im Dienstbetrieb verfügbar.</value>
   </data>
+  <data name="Settings.PlayJingle" xml:space="preserve">
+    <value>Jingle anhören</value>
+  </data>
 </root>

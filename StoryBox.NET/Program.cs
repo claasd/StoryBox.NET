@@ -52,6 +52,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapUploadEndpoints();
+app.MapJingleEndpoint();
 app.MapManifestEndpoint();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

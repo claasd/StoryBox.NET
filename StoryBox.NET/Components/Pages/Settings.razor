@@ -6,6 +6,8 @@
 @inject NavigationManager Navigation
 @inject StoryBox.NET.Hosting.AppRestartService RestartService
 @inject IDialogService Dialogs
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <AppPageTitle Key="Settings.Title" />
 
@@ -28,15 +30,23 @@
                                          Variant="Variant.Outlined" Margin="Margin.Dense" />
                         break;
                     case ChoiceSetting choice:
-                        <MudSelect T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v ?? choice.Default"
-                                   Label="@definition.Label" ToStringFunc="v => choice.OptionLabel(v ?? choice.Default)"
-                                   Error="error is not null" ErrorText="@error"
-                                   Variant="Variant.Outlined" Margin="Margin.Dense">
-                            @foreach (var option in choice.Options)
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                            <MudSelect T="string" Value="_values[definition.Key]" ValueChanged="v => _values[definition.Key] = v ?? choice.Default"
+                                       Label="@definition.Label" ToStringFunc="v => choice.OptionLabel(v ?? choice.Default)"
+                                       HelperText="@definition.Description" Error="error is not null" ErrorText="@error"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="flex-grow-1">
+                                @foreach (var option in choice.Options)
+                                {
+                                    <MudSelectItem T="string" Value="option">@choice.OptionLabel(option)</MudSelectItem>
+                                }
+                            </MudSelect>
+                            @if (choice == StoryBoxSettings.StartupJingle)
                             {
-                                <MudSelectItem T="string" Value="option">@choice.OptionLabel(option)</MudSelectItem>
+                                <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Primary"
+                                               Disabled="@(_values[definition.Key] == "off")" aria-label="@L["Settings.PlayJingle"]"
+                                               OnClick="() => PlayJingle(_values[definition.Key])" />
                             }
-                        </MudSelect>
+                        </MudStack>
                         break;
                     case BoolSetting:
                         <MudSwitch T="bool" Value="bool.Parse(_values[definition.Key])"
@@ -89,6 +99,32 @@
     private IReadOnlyList<string> _generalErrors = [];
     private bool _saving;
     private bool _restarting;
+    private IJSObjectReference? _audio;
+
+    /// <summary>Plays the selected jingle in the browser (not on the box).</summary>
+    private async Task PlayJingle(string jingle)
+    {
+        _audio ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/audio-preview.js");
+        await _audio.InvokeVoidAsync("play", $"jingles/{jingle}");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_audio is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _audio.InvokeVoidAsync("stop");
+            await _audio.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit already gone.
+        }
+    }
 
     private async Task Restart()
     {

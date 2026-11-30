@@ -94,6 +94,7 @@ do_rollback() {
     mv "$APP_DIR" "${APP_DIR}.failed"
     mv "${APP_DIR}.old" "$APP_DIR"
     rm -rf "${APP_DIR}.failed"
+    sync
     systemctl start "$SERVICE"
     print_result
 }
@@ -174,6 +175,10 @@ install_app() {
     mv "${APP_DIR}.new" "$APP_DIR"
 
     install -m 644 "${APP_DIR}/deploy/storybox.service" "/etc/systemd/system/${SERVICE}.service"
+
+    # Write everything to the SD card now: unplugging shortly after an install otherwise leaves truncated files.
+    log "Writing to SD card (sync)"
+    sync
     systemctl daemon-reload
     systemctl enable "$SERVICE" >/dev/null
     systemctl start "$SERVICE"

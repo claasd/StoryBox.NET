@@ -8,7 +8,7 @@ using StoryBox.Core.Settings;
 namespace StoryBox.Playback.Jingle;
 
 /// <summary>
-/// Plays the startup jingle (<c>Jingle/startup-jingle.mp3</c> next to the application) once everything has started and only then lets the RFID monitor read cards
+/// Plays the selected startup jingle (<c>Jingle/jingle-N.mp3</c> next to the application) once everything has started and only then lets the RFID monitor read cards
 /// (<see cref="StartupGate"/>). Can be switched off (<see cref="StoryBoxSettings.StartupJingle"/>).
 /// Not used with the simulated player. The gate is opened at the latest after <see cref="MaxWait"/>.
 /// </summary>
@@ -71,13 +71,14 @@ internal sealed class StartupJingleService : IHostedService
         try
         {
             // Read here (not in the constructor): the settings are loaded once the application has started.
-            if (!_settings.Get(StoryBoxSettings.StartupJingle))
+            var jingle = _settings.Get(StoryBoxSettings.StartupJingle);
+            if (jingle == "off")
             {
                 _logger.LogInformation("Startup jingle switched off");
                 return;
             }
 
-            var path = Path.Combine(AppContext.BaseDirectory, "Jingle", "startup-jingle.mp3");
+            var path = Path.Combine(AppContext.BaseDirectory, "Jingle", $"jingle-{jingle}.mp3");
             if (!File.Exists(path))
             {
                 _logger.LogWarning("Startup jingle {Path} not found", path);
