@@ -291,4 +291,7 @@
   <data name="Setting.playback.jingle.9" xml:space="preserve">
     <value>Jingle 9 – Harfe und Streicher</value>
   </data>
+  <data name="Name.FileTooLong" xml:space="preserve">
+    <value>Dateiname ist zu lang (höchstens {0} Bytes; Umlaute und Sonderzeichen zählen doppelt oder mehr).</value>
+  </data>
 </root>

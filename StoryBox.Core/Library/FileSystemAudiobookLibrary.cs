@@ -94,8 +94,9 @@ public sealed class FileSystemAudiobookLibrary(IOptions<LibraryOptions> options)
             throw DiskFull(null);
         }
 
-        // Hidden and without track extension, so it never shows up as a track.
-        var temp = Path.Combine(folder, $".{fileName}.{Guid.NewGuid():N}.part");
+        // Hidden and without track extension, so it never shows up as a track. Short name, so long file names
+        // (up to the file system limit) still fit.
+        var temp = Path.Combine(folder, $".upload-{Guid.NewGuid():N}.part");
         try
         {
             await using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))

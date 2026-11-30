@@ -8,12 +8,26 @@ namespace StoryBox.Core.Library;
 /// </summary>
 public static class FolderNames
 {
+    /// <summary>Maximum length of a folder name (characters).</summary>
     public const int MaxLength = 100;
+
+    /// <summary>Maximum length of a file name: limit of the Linux file system (ext4), in UTF-8 bytes.</summary>
+    public const int MaxFileNameBytes = 255;
 
     private static readonly char[] InvalidChars = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
     /// <returns>An error message, or <c>null</c> if the name is valid.</returns>
-    public static string? Validate(string? folderName) => ValidateName(folderName, "Name.Folder");
+    public static string? Validate(string? folderName)
+    {
+        if (ValidateName(folderName, "Name.Folder") is { } error)
+        {
+            return error;
+        }
+
+        return folderName!.Length > MaxLength
+            ? CoreText.Format("Name.TooLong", CoreText.Get("Name.Folder"), MaxLength)
+            : null;
+    }
 
     private static string? ValidateName(string? name, string subjectKey)
     {
@@ -38,11 +52,6 @@ public static class FolderNames
             return CoreText.Format("Name.LeadingDot", subject);
         }
 
-        if (name.Length > MaxLength)
-        {
-            return CoreText.Format("Name.TooLong", subject, MaxLength);
-        }
-
         return null;
     }
 
@@ -53,6 +62,11 @@ public static class FolderNames
         if (ValidateName(fileName, "Name.File") is { } error)
         {
             return error;
+        }
+
+        if (System.Text.Encoding.UTF8.GetByteCount(fileName!) > MaxFileNameBytes)
+        {
+            return CoreText.Format("Name.FileTooLong", MaxFileNameBytes);
         }
 
         var extension = Path.GetExtension(fileName);
