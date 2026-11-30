@@ -141,7 +141,7 @@ internal sealed class HardwareManager(
 
         status.Add(TryCreate(CoreText.Get("Hw.Component.Encoder"), () =>
         {
-            _devices.Add(new GpioEncoderInput(configuration.EncoderPinA, configuration.EncoderPinB, _controller, Raise));
+            _devices.Add(new GpioEncoderInput(configuration.EncoderPinA, configuration.EncoderPinB, _controller, Raise, logger));
             return null;
         }));
 
