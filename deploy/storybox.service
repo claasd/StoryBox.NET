@@ -1,8 +1,9 @@
 [Unit]
 Description=StoryBox audiobook player
 Documentation=https://github.com/claasd/StoryBox.NET
-After=network-online.target sound.target
-Wants=network-online.target
+# No network-online.target: StoryBox works without network; the web UI becomes reachable as soon as the
+# WLAN is connected. Waiting for it delayed the start by about 30 s.
+After=network.target sound.target
 
 [Service]
 Type=notify
