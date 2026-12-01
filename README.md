@@ -147,6 +147,16 @@ device) and save it with `sudo alsactl store`.
 `.local` names work on Windows, macOS, iOS and most Linux systems; on some Android devices use the
 IP address instead.
 
+If the box is connected to the WLAN but not reachable (ping reports "destination host unreachable",
+SSH times out), WLAN power saving is the likely cause: the WLAN chip of the Raspberry Pi then misses
+incoming requests. Disable it per WLAN connection (`nmcli connection show` lists the names):
+
+```bash
+iw wlan0 get power_save                                             # "on" = power saving active
+sudo nmcli connection modify <connection> 802-11-wireless.powersave 2
+sudo nmcli connection up <connection>
+```
+
 ## Architecture
 
 ```
