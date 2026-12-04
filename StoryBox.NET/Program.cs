@@ -26,6 +26,7 @@ builder.Services.AddMudServices(config =>
 });
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddSingleton<AppRestartService>();
+builder.Services.AddSingleton<AppUpdateService>();
 
 builder.Services
     .AddStoryBoxCore(builder.Configuration)

@@ -137,6 +137,16 @@ Options (`... | sudo bash -s -- <options>` or `sudo bash install.sh <options>`):
 Run the install command again – it replaces the app, keeps the previous version for `--rollback` and
 leaves all data untouched.
 
+**From the web UI:** *Settings* → *General* shows when a newer release is available (checked on GitHub;
+without internet nothing is shown). *Update* installs it and restarts StoryBox. If StoryBox does not start
+with the new version, the previous one is restored automatically; the log is in
+`/var/log/storybox-update.log`.
+
+The web UI only writes the requested version to `/var/lib/storybox/update-request`; the systemd units
+`storybox-update.path` / `storybox-update.service` then run `deploy/update.sh` as root, which calls
+`install.sh --app-only` (official GitHub releases only, checksum verified). These units are installed by
+`install.sh`; older installations need the install command once to enable updates from the web UI.
+
 ### Troubleshooting
 
 ```bash

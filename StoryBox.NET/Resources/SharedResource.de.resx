@@ -492,6 +492,24 @@
   <data name="Restart.Started" xml:space="preserve">
     <value>StoryBox wird neu gestartet …</value>
   </data>
+  <data name="Update.Available" xml:space="preserve">
+    <value>Version {0} verfügbar</value>
+  </data>
+  <data name="Update.Button" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Update.Confirm" xml:space="preserve">
+    <value>Version {0} installieren? Die Wiedergabe stoppt, StoryBox ist etwa eine Minute nicht erreichbar und startet dann neu.</value>
+  </data>
+  <data name="Update.Started" xml:space="preserve">
+    <value>Update wird installiert, StoryBox startet in etwa einer Minute neu …</value>
+  </data>
+  <data name="Update.Failed" xml:space="preserve">
+    <value>Update konnte nicht gestartet werden: {0}</value>
+  </data>
+  <data name="Update.LastFailed" xml:space="preserve">
+    <value>Das letzte Update ist fehlgeschlagen (Details: /var/log/storybox-update.log).</value>
+  </data>
   <data name="Restart.Unavailable" xml:space="preserve">
     <value>Nur im Dienstbetrieb verfügbar.</value>
   </data>

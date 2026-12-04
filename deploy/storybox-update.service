@@ -1,0 +1,11 @@
+[Unit]
+Description=Install a StoryBox update requested from the web UI
+Documentation=https://github.com/claasd/StoryBox.NET
+After=network.target
+
+[Service]
+# Runs as root: only installs official GitHub releases (checksum verified by install.sh); the web UI just
+# writes the requested release tag to /var/lib/storybox/update-request.
+Type=oneshot
+ExecStart=/opt/storybox/deploy/update.sh
+TimeoutStartSec=15min

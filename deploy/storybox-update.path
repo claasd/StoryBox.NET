@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch for StoryBox update requests from the web UI
+Documentation=https://github.com/claasd/StoryBox.NET
+
+[Path]
+# Written by StoryBox (user storybox), contains the release tag to install.
+PathExists=/var/lib/storybox/update-request
+Unit=storybox-update.service
+
+[Install]
+WantedBy=multi-user.target

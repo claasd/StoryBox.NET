@@ -5,6 +5,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject StoryBox.NET.Hosting.AppRestartService RestartService
+@inject StoryBox.NET.Hosting.AppUpdateService UpdateService
 @inject IDialogService Dialogs
 @inject IJSRuntime JS
 @implements IAsyncDisposable
@@ -77,6 +78,21 @@
                 <MudText Typo="Typo.body2" Class="mud-text-secondary">
                     @L["Settings.Version", StoryBox.NET.Hosting.AppVersion.Display]
                 </MudText>
+                @if (_availableUpdate is { } update)
+                {
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudText Typo="Typo.body2">@L["Update.Available", update]</MudText>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                                   StartIcon="@Icons.Material.Filled.SystemUpdate" Disabled="_updating"
+                                   OnClick="() => Update(update)">
+                            @L["Update.Button"]
+                        </MudButton>
+                    </MudStack>
+                }
+                @if (UpdateService.LastUpdateFailed)
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Error" Style="display: block">@L["Update.LastFailed"]</MudText>
+                }
             }
         </MudStack>
     </MudPaper>
@@ -102,6 +118,8 @@
     private IReadOnlyList<string> _generalErrors = [];
     private bool _saving;
     private bool _restarting;
+    private bool _updating;
+    private string? _availableUpdate;
     private IJSObjectReference? _audio;
 
     /// <summary>Plays the selected jingle in the browser (not on the box).</summary>
@@ -141,7 +159,40 @@
         RestartService.Restart();
     }
 
+    private async Task Update(string tag)
+    {
+        if (!await Dialogs.ConfirmAsync(L, L["Update.Button"], L["Update.Confirm", tag], L["Update.Button"]))
+        {
+            return;
+        }
+
+        _updating = true;
+        try
+        {
+            await UpdateService.RequestUpdateAsync(tag, CancellationToken.None);
+            Snackbar.Add(L["Update.Started"], Severity.Info);
+        }
+        catch (Exception ex)
+        {
+            _updating = false;
+            Snackbar.Add(L["Update.Failed", ex.Message], Severity.Error);
+        }
+    }
+
     protected override void OnInitialized() => Load();
+
+    // Silently no update when GitHub is not reachable.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && UpdateService.IsAvailable)
+        {
+            _availableUpdate = await UpdateService.GetAvailableUpdateAsync(CancellationToken.None);
+            if (_availableUpdate is not null)
+            {
+                StateHasChanged();
+            }
+        }
+    }
 
     private void Load()
     {

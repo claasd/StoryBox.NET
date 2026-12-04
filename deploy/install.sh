@@ -8,6 +8,7 @@
 #     --version vX.Y.Z   install a specific release instead of the latest
 #     --archive FILE     install from a local storybox-linux-arm64.tar.gz
 #     --rollback         switch back to the previously installed version
+#     --app-only         only replace the app (no packages, no SPI setup; used by updates from the web UI)
 #
 # The app is installed to /opt/storybox, data (database, audiobooks) lives in /var/lib/storybox
 # and is never touched by this script.
@@ -42,17 +43,20 @@ usage() {
     echo "  --version vX.Y.Z   install a specific release instead of the latest"
     echo "  --archive FILE     install from a local ${PACKAGE}"
     echo "  --rollback         switch back to the previously installed version"
+    echo "  --app-only         only replace the app (no packages, no SPI setup)"
 }
 
 version="latest"
 archive=""
 rollback=false
+app_only=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --version) version="${2:?--version needs a value}"; shift ;;
         --archive) archive="${2:?--archive needs a file}"; shift ;;
         --rollback) rollback=true ;;
+        --app-only) app_only=true ;;
         -h | --help) usage; exit 0 ;;
         *) die "Unknown option: $1" ;;
     esac
@@ -175,12 +179,18 @@ install_app() {
     mv "${APP_DIR}.new" "$APP_DIR"
 
     install -m 644 "${APP_DIR}/deploy/storybox.service" "/etc/systemd/system/${SERVICE}.service"
+    # Updates from the web UI (deploy/update.sh).
+    install -m 644 "${APP_DIR}/deploy/storybox-update.service" /etc/systemd/system/storybox-update.service
+    install -m 644 "${APP_DIR}/deploy/storybox-update.path" /etc/systemd/system/storybox-update.path
+    chmod +x "${APP_DIR}/deploy/update.sh"
 
     # Write everything to the SD card now: unplugging shortly after an install otherwise leaves truncated files.
     log "Writing to SD card (sync)"
     sync
     systemctl daemon-reload
     systemctl enable "$SERVICE" >/dev/null
+    systemctl enable storybox-update.path >/dev/null
+    systemctl restart storybox-update.path
     systemctl start "$SERVICE"
 }
 
@@ -189,8 +199,10 @@ if [[ "$rollback" == true ]]; then
     exit 0
 fi
 
-install_packages
-enable_spi
+if [[ "$app_only" != true ]]; then
+    install_packages
+    enable_spi
+fi
 create_user_and_dirs
 install_app
 print_result
