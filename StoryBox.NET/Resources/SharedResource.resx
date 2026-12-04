@@ -252,6 +252,15 @@
   <data name="Hw.ResetPin" xml:space="preserve">
     <value>Reset pin (RST)</value>
   </data>
+  <data name="Hw.StatusLed" xml:space="preserve">
+    <value>Status LED</value>
+  </data>
+  <data name="Hw.NoPin" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Hw.StatusLedHint" xml:space="preserve">
+    <value>Lights while StoryBox is running (on when the startup jingle starts). Wiring: GPIO → resistor (330 Ω–1 kΩ) → LED → GND.</value>
+  </data>
   <data name="Hw.Rfid" xml:space="preserve">
     <value>RFID reader (MFRC522, SPI0)</value>
   </data>

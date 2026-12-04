@@ -131,6 +131,19 @@
         </MudSelect>
     </MudPaper>
 
+    <MudText Typo="Typo.h6" Class="mt-3 mb-2">@L["Hw.StatusLed"]</MudText>
+    <MudPaper Class="pa-3 mb-3" Elevation="1">
+        <MudSelect T="int" @bind-Value="_statusLedPin" Label="@L["Hw.Pin"]" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" ToStringFunc="StatusLedLabel">
+            <MudSelectItem T="int" Value="0">@L["Hw.NoPin"]</MudSelectItem>
+            @foreach (var pin in GpioPins.Assignable.Where(p => p == _statusLedPin || !UsedPinsExcept(StatusLed).Contains(p)))
+            {
+                <MudSelectItem T="int" Value="pin">@GpioPins.Label(pin)</MudSelectItem>
+            }
+        </MudSelect>
+        <MudText Typo="Typo.caption" Style="display: block">@L["Hw.StatusLedHint"]</MudText>
+    </MudPaper>
+
     @if (_validation is { } validation)
     {
         @foreach (var error in validation.Errors)
@@ -161,6 +174,7 @@
     private static readonly object EncoderA = new();
     private static readonly object EncoderB = new();
     private static readonly object RfidReset = new();
+    private static readonly object StatusLed = new();
 
     private const int MaxEvents = 10;
     private readonly List<string> _events = [];
@@ -171,6 +185,7 @@
     private int _encoderPinB;
     private int _rfidResetPin;
     private int _rfidChipSelect;
+    private int _statusLedPin; // 0 = none
     private HardwareValidationResult? _validation;
     private bool _saving;
     private IReadOnlyList<AudioDevice> _audioDevices = [];
@@ -248,6 +263,7 @@
         _encoderPinB = configuration.EncoderPinB;
         _rfidResetPin = configuration.RfidResetPin;
         _rfidChipSelect = configuration.RfidChipSelect;
+        _statusLedPin = configuration.StatusLedPin ?? 0;
         _validation = null;
     }
 
@@ -257,7 +273,8 @@
         try
         {
             var configuration = new HardwareConfiguration(
-                [.. _buttons!.Select(b => b.ToConfig())], _encoderPinA, _encoderPinB, _rfidResetPin, _rfidChipSelect);
+                [.. _buttons!.Select(b => b.ToConfig())], _encoderPinA, _encoderPinB, _rfidResetPin, _rfidChipSelect,
+                _statusLedPin > 0 ? _statusLedPin : null);
             _validation = await ConfigurationService.SaveAsync(configuration, CancellationToken.None);
             if (_validation.IsValid)
             {
@@ -300,8 +317,11 @@
         if (!ReferenceEquals(owner, EncoderA)) pins.Add(_encoderPinA);
         if (!ReferenceEquals(owner, EncoderB)) pins.Add(_encoderPinB);
         if (!ReferenceEquals(owner, RfidReset)) pins.Add(_rfidResetPin);
+        if (!ReferenceEquals(owner, StatusLed) && _statusLedPin > 0) pins.Add(_statusLedPin);
         return pins;
     }
+
+    private string StatusLedLabel(int pin) => pin > 0 ? GpioPins.Label(pin) : L["Hw.NoPin"];
 
     private void AddEvent(InputEvent inputEvent)
     {

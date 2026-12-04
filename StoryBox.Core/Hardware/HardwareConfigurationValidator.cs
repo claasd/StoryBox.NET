@@ -45,6 +45,10 @@ public static class HardwareConfigurationValidator
         usages.Add((configuration.EncoderPinA, CoreText.Get("Hw.Owner.EncoderA")));
         usages.Add((configuration.EncoderPinB, CoreText.Get("Hw.Owner.EncoderB")));
         usages.Add((configuration.RfidResetPin, CoreText.Get("Hw.Owner.RfidReset")));
+        if (configuration.StatusLedPin is { } ledPin)
+        {
+            usages.Add((ledPin, CoreText.Get("Hw.Owner.StatusLed")));
+        }
 
         if (configuration.RfidChipSelect is not (0 or 1))
         {

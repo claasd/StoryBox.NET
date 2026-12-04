@@ -123,6 +123,15 @@
   <data name="Hw.Owner.RfidReset" xml:space="preserve">
     <value>RFID Reset</value>
   </data>
+  <data name="Hw.Owner.StatusLed" xml:space="preserve">
+    <value>Status-LED</value>
+  </data>
+  <data name="Hw.Component.StatusLed" xml:space="preserve">
+    <value>Status-LED</value>
+  </data>
+  <data name="Setting.gpio.statusLed.pin" xml:space="preserve">
+    <value>Status-LED-Pin</value>
+  </data>
   <data name="Hw.Reason.I2c" xml:space="preserve">
     <value>I2C (fester Pull-up)</value>
   </data>

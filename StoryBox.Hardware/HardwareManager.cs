@@ -16,6 +16,7 @@ namespace StoryBox.Hardware;
 internal sealed class HardwareManager(
     IHardwareConfigurationService configurationService,
     SwitchableRfidReader rfidReader,
+    StartupGate startupGate,
     ILogger<HardwareManager> logger) : IHostedService, IInputSource, IHardwareStatusProvider, IDisposable
 {
     private readonly SemaphoreSlim _applyLock = new(1, 1);
@@ -154,7 +155,33 @@ internal sealed class HardwareManager(
             }));
         }
 
+        if (configuration.StatusLedPin is { } ledPin)
+        {
+            status.Add(TryCreate(CoreText.Get("Hw.Component.StatusLed"), () =>
+            {
+                var led = new GpioStatusLed(ledPin, _controller);
+                _devices.Add(led);
+
+                // On as soon as the startup jingle plays (immediately after a reconfiguration).
+                _ = startupGate.Started.ContinueWith(
+                    _ => TurnOn(led), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+                return null;
+            }));
+        }
+
         return status;
+    }
+
+    private void TurnOn(GpioStatusLed led)
+    {
+        try
+        {
+            led.TurnOn();
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Status LED could not be switched on");
+        }
     }
 
     private static string VersionOf(Type type) =>

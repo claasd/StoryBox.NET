@@ -30,6 +30,7 @@ position is saved. Place it again and the story continues where it stopped. Insp
     rewind; restart StoryBox from the web UI
 - **Startup jingle** – a short sound when the box is ready, cards are read only afterwards; choose one of
   nine jingles or switch it off in *Settings* → *Playback*.
+- **Status LED (optional)** – lights while StoryBox is running; GPIO selectable on the *Hardware* page.
 - **Robust** – commands from all inputs go through one ordered queue; a failing hardware component
   does not stop the others; the position is saved periodically and on shutdown.
 
@@ -62,6 +63,11 @@ added or removed there as well.
 | Rotary encoder | CLK (A) | GPIO17 | 11 |
 | | DT (B) | GPIO27 | 13 |
 | | + / GND | 3.3 V / – | 17 / 9 |
+| Status LED (optional) | GPIO → resistor (330 Ω–1 kΩ) → LED → GND | none, select in the web UI | – |
+
+The status LED lights while StoryBox is running (from the start of the startup jingle). For a power LED, connect
+an LED with resistor between 3.3 V and GND – it stays on after a shutdown as long as the power supply is
+plugged in.
 
 Buttons connect the GPIO to GND. If the encoder turns the wrong way, use *Swap A/B* on the *Hardware* page
 and save.

@@ -17,7 +17,8 @@ public sealed class HardwareConfigurationService(IButtonRepository buttons, ISet
             settings.Get(StoryBoxSettings.EncoderPinA),
             settings.Get(StoryBoxSettings.EncoderPinB),
             settings.Get(StoryBoxSettings.RfidResetPin),
-            settings.Get(StoryBoxSettings.RfidChipSelect));
+            settings.Get(StoryBoxSettings.RfidChipSelect),
+            settings.Get(StoryBoxSettings.StatusLedPin) is var led and > 0 ? led : null);
 
     public async Task<HardwareValidationResult> SaveAsync(
         HardwareConfiguration configuration,
@@ -40,6 +41,7 @@ public sealed class HardwareConfigurationService(IButtonRepository buttons, ISet
                     [StoryBoxSettings.EncoderPinB] = Format(configuration.EncoderPinB),
                     [StoryBoxSettings.RfidResetPin] = Format(configuration.RfidResetPin),
                     [StoryBoxSettings.RfidChipSelect] = Format(configuration.RfidChipSelect),
+                    [StoryBoxSettings.StatusLedPin] = Format(configuration.StatusLedPin ?? 0),
                 },
                 cancellationToken);
             if (!settingsResult.Success)

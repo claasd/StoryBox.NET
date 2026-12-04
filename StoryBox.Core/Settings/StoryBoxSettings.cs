@@ -58,6 +58,10 @@ public static class StoryBoxSettings
     public static readonly IntSetting RfidChipSelect = new(
         "gpio.rfid.chipSelect", SettingCategory.Hardware, Default: 0, Min: 0, Max: 1);
 
+    /// <summary>GPIO of the status LED (lights while StoryBox is running); 0 = none.</summary>
+    public static readonly IntSetting StatusLedPin = new(
+        "gpio.statusLed.pin", SettingCategory.Hardware, Default: 0, Min: 0, Max: 27);
+
     /// <summary>Device id as reported by the player; empty = default device.</summary>
     public static readonly StringSetting AudioOutputDevice = new(
         "audio.outputDevice", SettingCategory.Hardware, Default: "", MaxLength: 512, AllowEmpty: true);
@@ -71,7 +75,7 @@ public static class StoryBoxSettings
         Language, AppTitle,
         DefaultVolume, MinVolume, MaxVolume, VolumeStep,
         ResumeRewindSeconds, SavePositionIntervalSeconds, StartupJingle,
-        EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, AudioOutputDevice, HardwareVolumeFull,
+        EncoderPinA, EncoderPinB, RfidResetPin, RfidChipSelect, StatusLedPin, AudioOutputDevice, HardwareVolumeFull,
     ];
 
     private static readonly Dictionary<string, SettingDefinition> ByKey =

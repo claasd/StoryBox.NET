@@ -89,6 +89,7 @@ internal sealed class StartupJingleService : IHostedService
             using var timeout = new CancellationTokenSource(MaxWait);
             await _player.OpenAsync(path, timeout.Token);
             _player.Play();
+            _gate.MarkStarted();
             await ended.Task.WaitAsync(timeout.Token);
             _logger.LogInformation("Startup jingle played");
         }
