@@ -1,5 +1,11 @@
+/* Long audiobooks scroll inside the list; position: relative for the scroll-to-current calculation. */
 .track-list {
+    position: relative;
     font-size: 0.875rem;
+    max-height: 40vh;
+    overflow-y: auto;
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: 4px;
 }
 
 .track-row {

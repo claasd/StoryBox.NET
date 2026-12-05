@@ -4,6 +4,8 @@
 @inject TrackDurationService Durations
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <AppPageTitle Key="Books.Title" />
 
@@ -47,6 +49,21 @@
             </TitleContent>
             <ChildContent>
                 <MudText Typo="Typo.caption">@L["Books.Folder", book.FolderName]</MudText>
+                @* Options above the track list: reachable without scrolling through long audiobooks. *@
+                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1" Class="my-1">
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => Rename(overview)">
+                        @L["Books.Rename"]
+                    </MudButton>
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.RestartAlt" Disabled="overview.State is null"
+                               OnClick="() => ResetProgress(overview)">
+                        @L["Books.ResetProgress"]
+                    </MudButton>
+                    <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete"
+                               OnClick="() => Delete(overview)">
+                        @L["Common.Delete"]
+                    </MudButton>
+                </MudStack>
+                <TrackUpload AudiobookId="book.Id" OnCompleted="Load" />
                 @if (overview.Tracks.Count == 0)
                 {
                     <MudAlert Severity="Severity.Warning" Dense="true" Class="my-2">@L["Books.NoTracks", book.FolderName]</MudAlert>
@@ -58,7 +75,8 @@
                         {
                             var number = i + 1;
                             var current = number == overview.CurrentTrackNumber;
-                            <div class="@(current ? "track-row current" : "track-row")" title="@overview.Tracks[i]">
+                            <div class="@(current ? "track-row current" : "track-row")" title="@overview.Tracks[i]"
+                                 id="@(current ? CurrentTrackId(book.Id) : null)">
                                 <span class="track-icon">
                                     @if (current)
                                     {
@@ -75,21 +93,6 @@
                         }
                     </div>
                 }
-                <TrackUpload AudiobookId="book.Id" OnCompleted="Load" />
-                <MudDivider Class="my-2" />
-                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => Rename(overview)">
-                        @L["Books.Rename"]
-                    </MudButton>
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.RestartAlt" Disabled="overview.State is null"
-                               OnClick="() => ResetProgress(overview)">
-                        @L["Books.ResetProgress"]
-                    </MudButton>
-                    <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete"
-                               OnClick="() => Delete(overview)">
-                        @L["Common.Delete"]
-                    </MudButton>
-                </MudStack>
             </ChildContent>
         </MudExpansionPanel>
     }
@@ -100,12 +103,52 @@
     private IReadOnlyList<string> _unassignedFolders = [];
     private readonly HashSet<int> _expanded = [];
     private readonly Dictionary<int, IReadOnlyList<TimeSpan?>> _durations = [];
+    private int? _scrollTo;
+    private IJSObjectReference? _trackList;
+
+    // After expanding: scroll the track list to the current track.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_scrollTo is not { } id)
+        {
+            return;
+        }
+
+        _scrollTo = null;
+        try
+        {
+            _trackList ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/track-list.js");
+            await _trackList.InvokeVoidAsync("scrollToCurrent", CurrentTrackId(id));
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit already gone.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_trackList is not null)
+            {
+                await _trackList.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit already gone.
+        }
+    }
+
+    private static string CurrentTrackId(int audiobookId) => $"current-track-{audiobookId}";
 
     private void SetExpanded(int id, bool expanded)
     {
         if (expanded)
         {
             _expanded.Add(id);
+            _scrollTo = id;
         }
         else
         {
