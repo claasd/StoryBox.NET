@@ -39,7 +39,7 @@ public static class UiExtensions
     }
 
     public static string Format(this TimeSpan value) =>
-        value.TotalHours >= 1 ? value.ToString(@"h\:mm\:ss") : value.ToString(@"m\:ss");
+        value.TotalHours >= 1 ? $"{(int)value.TotalHours}:{value:mm\\:ss}" : value.ToString(@"m\:ss");
 
     public static string ToDisplayText(this PlaybackStatus status, IStringLocalizer localizer) =>
         localizer[$"Status.{status}"];

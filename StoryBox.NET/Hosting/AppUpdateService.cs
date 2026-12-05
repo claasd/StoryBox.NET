@@ -109,7 +109,7 @@ public sealed class AppUpdateService(ILogger<AppUpdateService> logger)
             }
 
             var last = File.ReadLines(LogPath).LastOrDefault(l => l.StartsWith("RESULT: ", StringComparison.Ordinal));
-            return last?["RESULT: ".Length..].Trim();
+            return last?["RESULT: ".Length..]?.Trim();
         }
         catch (IOException)
         {

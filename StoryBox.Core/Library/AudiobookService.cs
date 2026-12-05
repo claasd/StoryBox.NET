@@ -57,6 +57,14 @@ public sealed class AudiobookService(
         return result;
     }
 
+    public async Task<AudiobookOverview?> GetOverviewAsync(int id, CancellationToken cancellationToken) =>
+        await audiobooks.GetByIdAsync(id, cancellationToken) is { } audiobook
+            ? new AudiobookOverview(
+                audiobook,
+                library.GetTracks(audiobook.FolderName),
+                await playbackStates.GetAsync(audiobook.Id, cancellationToken))
+            : null;
+
     /// <summary>Folders on disk that have no audiobook entry yet.</summary>
     public async Task<IReadOnlyList<string>> GetUnassignedFoldersAsync(CancellationToken cancellationToken)
     {

@@ -360,6 +360,12 @@
   <data name="Player.TrackOf" xml:space="preserve">
     <value>Titel {0} von {1}</value>
   </data>
+  <data name="Player.Book" xml:space="preserve">
+    <value>Hörbuch {0} / {1}</value>
+  </data>
+  <data name="Player.Remaining" xml:space="preserve">
+    <value>noch {0}</value>
+  </data>
   <data name="Player.Volume" xml:space="preserve">
     <value>Lautstärke: {0} %</value>
   </data>

@@ -360,6 +360,12 @@
   <data name="Player.TrackOf" xml:space="preserve">
     <value>Track {0} of {1}</value>
   </data>
+  <data name="Player.Book" xml:space="preserve">
+    <value>Audiobook {0} / {1}</value>
+  </data>
+  <data name="Player.Remaining" xml:space="preserve">
+    <value>{0} left</value>
+  </data>
   <data name="Player.Volume" xml:space="preserve">
     <value>Volume: {0} %</value>
   </data>

@@ -5,6 +5,8 @@
 @inject ICommandQueue Commands
 @inject ISettingsReader Settings
 @inject IDialogService Dialogs
+@inject StoryBox.Core.Library.AudiobookService AudiobookService
+@inject StoryBox.Core.Library.TrackDurationService Durations
 
 <AppPageTitle Key="Player.Title" />
 
@@ -15,6 +17,7 @@
     var progress = state.TrackDuration > TimeSpan.Zero
         ? Math.Clamp(position.TotalMilliseconds / state.TrackDuration.TotalMilliseconds * 100, 0, 100)
         : 0;
+    var book = BookProgress(state, position);
 }
 
 <MudPaper Class="pa-4 mb-3" Elevation="2">
@@ -47,6 +50,14 @@
             <MudText Typo="Typo.caption">@position.Format()</MudText>
             <MudText Typo="Typo.caption">@state.TrackDuration.Format()</MudText>
         </MudStack>
+        @if (book is { } b)
+        {
+            <MudProgressLinear Value="b.Percent" Color="Color.Secondary" Rounded="true" Size="Size.Small" Class="mt-2" />
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.caption">@L["Player.Book", b.Position.Format(), b.Total.Format()]</MudText>
+                <MudText Typo="Typo.caption">@L["Player.Remaining", (b.Total - b.Position).Format()]</MudText>
+            </MudStack>
+        }
     }
 
     <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" Spacing="1" Class="mt-3">
@@ -111,6 +122,63 @@ else if (state.Status == PlaybackStatus.Idle)
         EventHandler<PlayerState> handler = (_, _) => Refresh();
         Subscribe(() => PlayerState.StateChanged += handler, () => PlayerState.StateChanged -= handler);
         RefreshEvery(TimeSpan.FromSeconds(1));
+    }
+
+    // Durations of all tracks of the loaded audiobook (for the progress in the whole audiobook).
+    private int? _durationsFor;
+    private int _durationsTrackCount;
+    private IReadOnlyList<TimeSpan?> _bookDurations = [];
+
+    private sealed record BookPosition(TimeSpan Position, TimeSpan Total, double Percent);
+
+    /// <returns><c>null</c> while the durations are not (all) known.</returns>
+    private BookPosition? BookProgress(PlayerState state, TimeSpan position)
+    {
+        if (state.AudiobookId != _durationsFor || _bookDurations.Count != state.TrackCount
+            || state.TrackIndex >= _bookDurations.Count || _bookDurations.Any(d => d is null))
+        {
+            return null;
+        }
+
+        var total = _bookDurations.Aggregate(TimeSpan.Zero, (sum, d) => sum + d!.Value);
+        if (total <= TimeSpan.Zero)
+        {
+            return null;
+        }
+
+        var before = _bookDurations.Take(state.TrackIndex).Aggregate(TimeSpan.Zero, (sum, d) => sum + d!.Value);
+        var current = before + position;
+        if (current > total)
+        {
+            current = total;
+        }
+
+        return new BookPosition(current, total, current.TotalMilliseconds / total.TotalMilliseconds * 100);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var state = PlayerState.Current;
+        if (state.AudiobookId == _durationsFor && state.TrackCount == _durationsTrackCount)
+        {
+            return;
+        }
+
+        _durationsFor = state.AudiobookId;
+        _durationsTrackCount = state.TrackCount;
+        _bookDurations = [];
+        if (state.AudiobookId is not { } id
+            || await AudiobookService.GetOverviewAsync(id, CancellationToken.None) is not { } overview)
+        {
+            return;
+        }
+
+        var durations = await Durations.GetDurationsAsync(overview.Audiobook.FolderName, overview.Tracks, CancellationToken.None);
+        if (_durationsFor == id)
+        {
+            _bookDurations = durations;
+            StateHasChanged();
+        }
     }
 
     private void Send(StoryBoxCommand command) => Commands.TryEnqueue(command);

@@ -36,3 +36,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.track-duration {
+    flex: 0 0 auto;
+    padding-left: 8px;
+    color: var(--mud-palette-text-secondary);
+    font-variant-numeric: tabular-nums;
+}

@@ -26,6 +26,7 @@ public static class CoreServiceCollectionExtensions
                 options.Path = Path.GetFullPath(options.Path, environment.ContentRootPath));
         services.AddSingleton<IAudiobookLibrary, FileSystemAudiobookLibrary>();
         services.AddSingleton<AudiobookService>();
+        services.AddSingleton<TrackDurationService>();
         services.AddSingleton<CardService>();
 
         services.AddSingleton<ICommandQueue, CommandQueue>();
