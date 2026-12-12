@@ -1,0 +1,36 @@
+@* Free space of the partition with the audiobooks; warning colors when it gets low. *@
+@using StoryBox.Core.Library
+@inject LibraryStorageService Storage
+
+@if (_storage is { TotalBytes: > 0 } storage)
+{
+    var used = storage.TotalBytes - storage.FreeBytes;
+    <div class="@Class">
+        <MudText Typo="Typo.body2">@L["Storage.Free", storage.FreeBytes.FormatBytes(), storage.TotalBytes.FormatBytes()]</MudText>
+        <MudProgressLinear Value="@(used * 100.0 / storage.TotalBytes)" Color="BarColor(storage.FreeBytes)"
+                           Rounded="true" Size="Size.Small" />
+    </div>
+}
+
+@code {
+    private const long WarningBytes = 2L << 30;
+    private const long ErrorBytes = 1L << 30;
+
+    private StorageInfo? _storage;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Change to read the free space again (e.g. after an upload).</summary>
+    [Parameter]
+    public int Version { get; set; }
+
+    protected override void OnParametersSet() => _storage = Storage.GetStorage();
+
+    private static Color BarColor(long free) => free switch
+    {
+        < ErrorBytes => Color.Error,
+        < WarningBytes => Color.Warning,
+        _ => Color.Primary,
+    };
+}

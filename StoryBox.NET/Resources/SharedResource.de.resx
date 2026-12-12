@@ -498,6 +498,9 @@
   <data name="Restart.Started" xml:space="preserve">
     <value>StoryBox wird neu gestartet …</value>
   </data>
+  <data name="Storage.Free" xml:space="preserve">
+    <value>Speicher: {0} frei von {1}</value>
+  </data>
   <data name="Update.Available" xml:space="preserve">
     <value>Version {0} verfügbar</value>
   </data>

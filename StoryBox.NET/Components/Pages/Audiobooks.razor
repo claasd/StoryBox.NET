@@ -2,6 +2,7 @@
 @using StoryBox.Core.Library
 @inject AudiobookService AudiobookService
 @inject TrackDurationService Durations
+@inject LibraryStorageService Storage
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
@@ -15,6 +16,8 @@
         @L["Books.New"]
     </MudButton>
 </MudStack>
+
+<StorageUsage Version="_loadCount" Class="mb-3" />
 
 @if (_unassignedFolders.Count > 0)
 {
@@ -103,6 +106,8 @@
     private IReadOnlyList<string> _unassignedFolders = [];
     private readonly HashSet<int> _expanded = [];
     private readonly Dictionary<int, IReadOnlyList<TimeSpan?>> _durations = [];
+    private readonly Dictionary<int, long> _sizes = [];
+    private int _loadCount;
     private int? _scrollTo;
     private IJSObjectReference? _trackList;
 
@@ -163,10 +168,12 @@
         _audiobooks = await AudiobookService.GetOverviewAsync(CancellationToken.None);
         _unassignedFolders = await AudiobookService.GetUnassignedFoldersAsync(CancellationToken.None);
 
-        // Durations afterwards: the list is shown first, durations appear when read.
+        // Durations and sizes afterwards: the list is shown first, the values appear when read.
+        _loadCount++;
         StateHasChanged();
         foreach (var overview in _audiobooks)
         {
+            _sizes[overview.Audiobook.Id] = await Storage.GetFolderSizeAsync(overview.Audiobook.FolderName, CancellationToken.None);
             _durations[overview.Audiobook.Id] = await Durations.GetDurationsAsync(
                 overview.Audiobook.FolderName, overview.Tracks, CancellationToken.None);
             StateHasChanged();
@@ -187,6 +194,11 @@
         if (TotalDuration(overview.Audiobook.Id) is { } total)
         {
             tracks = $"{tracks} · {total.Format()}";
+        }
+
+        if (_sizes.TryGetValue(overview.Audiobook.Id, out var size) && size > 0)
+        {
+            tracks = $"{tracks} · {size.FormatBytes()}";
         }
 
         return overview switch

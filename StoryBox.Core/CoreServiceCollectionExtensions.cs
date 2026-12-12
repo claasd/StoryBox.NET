@@ -27,6 +27,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<IAudiobookLibrary, FileSystemAudiobookLibrary>();
         services.AddSingleton<AudiobookService>();
         services.AddSingleton<TrackDurationService>();
+        services.AddSingleton<LibraryStorageService>();
         services.AddSingleton<CardService>();
 
         services.AddSingleton<ICommandQueue, CommandQueue>();
